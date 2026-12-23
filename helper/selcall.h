@@ -1,5 +1,5 @@
 /* DTMF selective calling: hardware independent logic.
- * Frame: DDD*MMM (called*caller). DDD = 000 calls everyone. */
+ * Frame: DDD*MMM (called*caller), or DDD*MMM*S with a status 1-9. DDD = 000 calls everyone. */
 #ifndef SELCALL_H
 #define SELCALL_H
 
@@ -8,16 +8,19 @@
 
 #define SELCALL_CODE_LEN	3
 #define SELCALL_FRAME_LEN	7
+#define SELCALL_CALL_LEN	9	/* frame with status */
 #define SELCALL_HISTORY		8
 #define SELCALL_GAP_MS		1500	/* longest pause between two digits */
 #define SELCALL_REPEAT_MS	10000	/* same call repeated: refreshed, not added */
 #define SELCALL_LINE_LEN	14
 #define SELCALL_NAME_LEN	8
+#define SELCALL_STATUS_LEN	14
 
 typedef struct {
 	uint32_t Time;
 	char From[SELCALL_CODE_LEN];
 	bool All;
+	char Status;	/* '1'-'9', 0 = none */
 } SelCall_Entry_t;
 
 /* Sets the own code. Unless it is 3 digits (and not 000) selective calling stays off. */
@@ -25,13 +28,17 @@ bool SELCALL_SetOwn(const char *pCode, uint8_t Length);
 bool SELCALL_Enabled(void);
 /* One decoded digit. True when it completes a call addressed to this radio. */
 bool SELCALL_Feed(char Digit, uint32_t Now);
-/* Appends *MMM when pInput holds just 3 digits. Returns the new length. */
+/* Turns DDD into DDD*MMM and DDD*S into DDD*MMM*S, leaves the rest alone. Returns the new length. */
 uint8_t SELCALL_BuildCall(char *pInput, uint8_t Length, uint8_t Size);
 uint8_t SELCALL_Count(void);
 /* 0 = the latest */
 const SelCall_Entry_t *SELCALL_Get(uint8_t Index);
 /* Phonebook name (selcall_names.h), SELCALL_NAME_LEN characters. 0 if unknown. */
 const char *SELCALL_Name(const char *pCode);
+/* Text of a status (selcall_status.h), SELCALL_STATUS_LEN characters. 0 if not '1'-'9'. */
+const char *SELCALL_Status(char Digit);
+/* Status text while dialing DDD*S. 0 for any other input. */
+const char *SELCALL_InputStatus(const char *pInput, uint8_t Length);
 /* "1/3 12m ago   ": always SELCALL_LINE_LEN characters, no terminator */
 void SELCALL_FormatAge(char *pOut, uint8_t Index, uint32_t Now);
 

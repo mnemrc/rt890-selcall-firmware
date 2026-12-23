@@ -22,6 +22,7 @@
 #include "driver/bk4819.h"
 #include "helper/dtmf.h"
 #include "helper/helper.h"
+#include "helper/selcall.h"
 #include "helper/inputbox.h"
 #include "misc.h"
 #include "radio/scheduler.h"
@@ -720,8 +721,17 @@ void UI_DrawRX(uint8_t Vfo)
 
 void UI_DrawDTMF(void)
 {
+	const char *pTitle = "Invio DTMF :  ";
+
+#ifdef ENABLE_SELCALL
+	const char *pStatus = SELCALL_InputStatus(gDTMF_Input.String, gDTMF_Input.Length);
+
+	if (pStatus) {
+		pTitle = pStatus;
+	}
+#endif
 	gColorForeground = COLOR_RED;
-	UI_DrawString(10, 54, "Invio DTMF :", 12);
+	UI_DrawString(10, 54, pTitle, 14);
 	UI_DrawString(10, 38, gDTMF_Input.String, 14);
 }
 
