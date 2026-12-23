@@ -23,6 +23,7 @@
 #include "radio/settings.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
+#include "task/selcall.h"
 #include "ui/main.h"
 #include "ui/vfo.h"
 
@@ -42,7 +43,11 @@ void DrawStatusBar(void)
 	}
 
 	UI_DrawStatusIcon(56, ICON_DUAL_WATCH, gSettings.DualStandby, COLOR_FOREGROUND);
+#ifdef ENABLE_SELCALL
+	SELCALL_DrawStatus();
+#else
 	UI_DrawStatusIcon(80, ICON_VOX, gSettings.Vox, COLOR_FOREGROUND);
+#endif
 	UI_DrawRoger();
 	UI_DrawRepeaterMode();
 	UI_DrawStatusIcon(139, ICON_BATTERY, true, COLOR_FOREGROUND);

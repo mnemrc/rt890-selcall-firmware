@@ -49,6 +49,7 @@
 #include "task/am-fix.h"
 #include "task/scanner.h"
 #include "task/screen.h"
+#include "task/selcall.h"
 #include "ui/boot.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
@@ -525,6 +526,9 @@ void RADIO_StartTX(bool bUseMic)
 	} else {
 		gpio_bits_set(GPIOA, BOARD_GPIOA_LED_RED);
 		VOX_Timer = 0;
+#ifdef ENABLE_SELCALL
+		SELCALL_ClearMissed();
+#endif
 		if (gDTMF_InputMode) {
 			UI_DrawMain(true);
 		}
