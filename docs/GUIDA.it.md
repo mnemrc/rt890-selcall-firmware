@@ -2,6 +2,10 @@
 
 Tra parentesi c'è il nome della voce nella versione inglese. "Lungo" vuol dire tenere premuto.
 
+| Principale | Ricezione | Menu | Chiamata |
+|---|---|---|---|
+| ![Schermata principale](images/it/main.png) | ![Ricezione](images/it/rx.png) | ![Menu](images/it/menu.png) | ![Chiamata](images/it/call.png) |
+
 ## Primi passi
 
 | Per | Fai |

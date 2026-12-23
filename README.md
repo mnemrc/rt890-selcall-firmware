@@ -10,8 +10,16 @@ selective calling with a phonebook, and a cleaner screen.
 
 *Drawn on a PC by the firmware's own screen code ([tools/uisim](tools/uisim)).*
 
-> **Use at your own risk.** Early release, tried on a single radio (PCB 2.0). Back up the SPI flash before
-> anything else: it holds the calibration, which is unique to your radio.
+> **Use at your own risk.** Back up the SPI flash before anything else: it holds the calibration, which is unique to
+> your radio.
+
+## What has been tried
+
+| Part | Status |
+|---|---|
+| Boot, channels, settings and calibration kept | an earlier build without the new look, on one radio (PCB 2.0) |
+| New look | on a PC only |
+| Selective calling | tested on a PC, not yet between two radios |
 
 ## What this version adds
 
