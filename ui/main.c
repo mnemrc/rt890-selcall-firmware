@@ -32,7 +32,7 @@ void DrawStatusBar(void)
 	// DISPLAY_DrawRectangle0(0, 41, 160, 1, gSettings.BorderColor);
 
 	#ifdef ENABLE_STATUS_BAR_LINE
-		DISPLAY_DrawRectangle0(0, 83, 160, 1, gSettings.BorderColor);
+		DISPLAY_DrawRectangle0(0, 83, 160, 1, COLOR_GREY);
 	#endif
 
 	if (gSettings.DtmfState == DTMF_STATE_STUNNED) {

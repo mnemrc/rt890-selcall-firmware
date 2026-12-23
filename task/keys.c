@@ -259,6 +259,9 @@ static void MAIN_KeyHandler(KEY_t Key)
 			RADIO_Tune(gSettings.CurrentVfo);
 			SETTINGS_SaveGlobals();
 			gFrequencyReverse = false;
+			if (gSettings.DualDisplay) {
+				UI_DrawVfo(!gCurrentVfo);
+			}
 			UI_DrawVfo(gCurrentVfo);
 			UI_DrawMainBitmap(true, gSettings.CurrentVfo);
 			if (Vfo != 0) {

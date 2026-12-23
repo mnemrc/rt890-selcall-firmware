@@ -4,8 +4,8 @@ UART_DEBUG			?= 0
 MOTO_STARTUP_TONE		?= 1
 ENABLE_AM_FIX			?= 1
 ENABLE_ALT_SQUELCH		?= 1
-ENABLE_STATUS_BAR_LINE		?= 0
-ENABLE_NOAA			?= 1
+ENABLE_STATUS_BAR_LINE		?= 1
+ENABLE_NOAA			?= 0
 ENABLE_RX_BAR			?= 1
 ENABLE_TX_BAR			?= 1
 ENABLE_SLOWER_RSSI_TIMER	?= 1
@@ -25,10 +25,14 @@ ENABLE_REGISTER_EDIT		?= 0
 # Scanlist membership display - 252 B
 ENABLE_SCANLIST_DISPLAY		?= 1
 # Voice prompts (samples stored in the SPI flash) - 1 kB
-ENABLE_VOICE_PROMPT		?= 1
+ENABLE_VOICE_PROMPT		?= 0
 # Multiboot: firmware slots + config banks in the former voice prompt area of the SPI flash.
 # Require disabling voice prompts (obviously), and for size, spectrum presets and NOAA for example.
 ENABLE_MULTIBOOT		?= 0
+# DTMF selective calling (DDD*MMM), see helper/selcall.h
+ENABLE_SELCALL			?= 1
+# Light theme and its menu entry - 0.1 kB. When 0 the radio always uses the dark theme.
+ENABLE_LIGHT_THEME		?= 0
 # Space saving options
 ENABLE_LTO			?= 0
 ENABLE_OPTIMIZED		?= 1
@@ -101,6 +105,10 @@ OBJS += app/uart.o
 OBJS += helper/dtmf.o
 OBJS += helper/helper.o
 OBJS += helper/inputbox.o
+ifeq ($(ENABLE_SELCALL), 1)
+	OBJS += helper/selcall.o
+	OBJS += task/selcall.o
+endif
 
 # Misc data
 OBJS += misc.o
@@ -237,6 +245,9 @@ endif
 ifeq ($(PCB_VER_2_1),1)
 	CFLAGS += -DPCB_VER_2_1
 endif
+ifeq ($(ENABLE_SELCALL),1)
+	CFLAGS += -DENABLE_SELCALL
+endif
 ifeq ($(ENABLE_ALT_SQUELCH),1)
 	CFLAGS += -DENABLE_ALT_SQUELCH
 endif
@@ -272,6 +283,9 @@ ifeq ($(ENABLE_SCANLIST_DISPLAY), 1)
 endif
 ifeq ($(ENABLE_KEEP_MONITOR_MODE_UP_DN), 1)
 	CFLAGS += -DENABLE_KEEP_MONITOR_MODE_UP_DN
+endif
+ifeq ($(ENABLE_LIGHT_THEME), 1)
+	CFLAGS += -DENABLE_LIGHT_THEME
 endif
 ifeq ($(ENABLE_STATUS_BAR_LINE), 1)
 	CFLAGS += -DENABLE_STATUS_BAR_LINE

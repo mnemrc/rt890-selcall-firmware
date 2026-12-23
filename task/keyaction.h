@@ -51,6 +51,9 @@ enum {
 	ACTION_MIC_GAIN,
 	ACTION_MODULATION,
 	ACTION_BANDWIDTH,
+#ifdef ENABLE_SELCALL
+	ACTION_CALL_LIST,
+#endif
 	ACTIONS_COUNT,	// used to count the number of actions, keep this last
 };
 

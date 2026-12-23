@@ -46,6 +46,9 @@
 #include "task/rssi.h"
 #include "task/scanner.h"
 #include "task/screen.h"
+#ifdef ENABLE_SELCALL
+#include "task/selcall.h"
+#endif
 #include "task/sidekeys.h"
 #include "task/timeout.h"
 #include "task/voice.h"
@@ -88,6 +91,9 @@ void Main(void)
 				Task_CheckPTT();
 				Task_CheckIncoming();
 				Task_CheckRSSI();
+#ifdef ENABLE_SELCALL
+				Task_SelCall();
+#endif
 				Task_CheckDisplayTimeout();
 				Task_Encrypt();
 				Task_CheckLockScreen();

@@ -82,7 +82,9 @@ static const char Menu[][14] = {
 #ifdef ENABLE_NOAA
 	"NOAA Monitor  ",
 #endif
+#ifdef ENABLE_LIGHT_THEME
 	"Dark Theme    ",
+#endif
 	"Screen Timer  ",
 	"Key Lock Timer",
 	"Startup Logo  ",
@@ -162,17 +164,26 @@ uint8_t gMenuIndex;
 uint8_t gSettingIndex;
 uint8_t gSettingsCount = sizeof(Menu) / sizeof(Menu[0]);
 
+static void DrawMenuRow(uint8_t Index, uint8_t Y)
+{
+	Index %= gSettingsCount;
+	UI_DrawString(24, Y, Menu[Index], 14);
+	Int2Ascii(Index + 1, 2);
+	UI_DrawString(140, Y, gShortString, 2);
+}
+
 static void DrawMenu(uint8_t Index)
 {
-	UI_DrawString(24, 72, Menu[(Index + gSettingsCount - 1) % gSettingsCount], 14);
-	Int2Ascii(((Index + gSettingsCount - 1) % gSettingsCount) + 1, 2);
-	UI_DrawString(140, 72, gShortString, 2);
-	UI_DrawString(24, 48, Menu[Index], 14);
-	Int2Ascii(Index + 1, 2);
-	UI_DrawString(140, 48, gShortString, 2);
-	UI_DrawString(24, 24, Menu[(Index + 1) % gSettingsCount], 14);
-	Int2Ascii(((Index + 1) % gSettingsCount) + 1, 2);
-	UI_DrawString(140, 24, gShortString, 2);
+	gColorForeground = COLOR_GREY;
+	DrawMenuRow(Index + gSettingsCount - 1, 72);
+	DrawMenuRow(Index + 1, 24);
+	// The selected row is a filled bar
+	DISPLAY_Fill(20, 159, 30, 49, COLOR_BLUE);
+	gColorBackground = COLOR_BLUE;
+	gColorForeground = COLOR_BACKGROUND;
+	DrawMenuRow(Index, 48);
+	gColorBackground = COLOR_BACKGROUND;
+	gColorForeground = COLOR_FOREGROUND;
 }
 
 static void EnableTextEditor(void)
@@ -721,6 +732,7 @@ void MENU_AcceptSetting(void)
 		SETTINGS_SaveDTMF();
 		break;
 
+#ifdef ENABLE_LIGHT_THEME
 	case MENU_DARK_MODE:
 		gExtendedSettings.DarkMode = gSettingIndex;
 		SETTINGS_SaveGlobals();
@@ -728,6 +740,7 @@ void MENU_AcceptSetting(void)
 		DrawStatusBar();
 		MENU_Redraw(true);
 		break;
+#endif
 
 	case MENU_INITIALIZE:
 		if (gSettingIndex == 1) {
@@ -752,6 +765,7 @@ void MENU_DrawSetting(void)
 
 	gScreenMode = SCREEN_SETTING;
 	gInputBoxWriteIndex = 0;
+	DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 	DrawSettingName(gMenuIndex);
 	gSettingIndex = 0;
 	gSettingMaxValues = 2;
@@ -791,7 +805,6 @@ void MENU_DrawSetting(void)
 	case MENU_ROGER_BEEP:
 		gSettingCurrentValue = gSettings.RogerBeep;
 		gSettingMaxValues = 4;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingRoger(gSettingCurrentValue);
 		break;
 
@@ -802,7 +815,6 @@ void MENU_DrawSetting(void)
 
 	case MENU_TX_PRIORITY:
 		gSettingIndex = gSettings.TxPriority;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawTxPriority();
 		break;
 
@@ -814,49 +826,42 @@ void MENU_DrawSetting(void)
 	case MENU_FREQ_STEP:
 		gSettingCurrentValue = gSettings.FrequencyStep;
 		gSettingMaxValues = 15;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawFrequencyStep(gSettingCurrentValue);
 		break;
 
 	case MENU_SQ_LEVEL:
 		gSettingCurrentValue = gSettings.Squelch;
 		gSettingMaxValues = 10;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawLevel(gSettingCurrentValue);
 		break;
 
 	case MENU_LED_TIMER:
 		gSettingCurrentValue = gSettings.DisplayTimer;
 		gSettingMaxValues = 43;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawTimer(gSettingCurrentValue);
 		break;
 
 	case MENU_LOCK_TIMER:
 		gSettingCurrentValue = gSettings.LockTimer;
 		gSettingMaxValues = 43;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawTimer(gSettingCurrentValue);
 		break;
 
 	case MENU_TOT:
 		gSettingCurrentValue = gSettings.TimeoutTimer;
 		gSettingMaxValues = 43;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawTimer(gSettingCurrentValue);
 		break;
 
 	case MENU_VOX_LEVEL:
 		gSettingCurrentValue = gSettings.VoxLevel;
 		gSettingMaxValues = 10;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawLevel(gSettingCurrentValue);
 		break;
 
 	case MENU_VOX_DELAY:
 		gSettingCurrentValue = gSettings.VoxDelay;
 		gSettingMaxValues = 10;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawLevel(gSettingCurrentValue);
 		break;
 #ifdef ENABLE_NOAA
@@ -878,7 +883,6 @@ void MENU_DrawSetting(void)
 
 	case MENU_SCAN_DIR:
 		gSettingIndex = gSettings.ScanDirection;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawScanDirection();
 		break;
 
@@ -886,7 +890,6 @@ void MENU_DrawSetting(void)
 		gSettingMaxValues = 1;
 		T9State = 0;
 		EditSize = 16;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawActivateBy();
 		T9WritePos = 16;
 		for (i = 0; i < EditSize; i++) {
@@ -899,21 +902,18 @@ void MENU_DrawSetting(void)
 	case MENU_REPEATER_MODE:
 		gSettingCurrentValue = gSettings.RepeaterMode;
 		gSettingMaxValues = 3;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingRepeaterMode(gSettingCurrentValue);
 		break;
 
 	case MENU_SCAN_DELAY:
 		gSettingCurrentValue = gExtendedSettings.ScanDelay;
 		gSettingMaxValues = 62;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingNumList(gSettingCurrentValue, gSettingMaxValues);
 		break;
 
 	case MENU_SCAN_RESUME:
 		gSettingCurrentValue = gExtendedSettings.ScanResume - 1;
 		gSettingMaxValues = 3;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingScanResume(gSettingCurrentValue);
 		break;
 	
@@ -927,7 +927,6 @@ void MENU_DrawSetting(void)
 		gSettingCode = gVfoState[gSettings.CurrentVfo].RX.Code;
 		gSettingCodeType = gVfoState[gSettings.CurrentVfo].RX.CodeType;
 		MENU_SetMaxCssValues();
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingArrow(0);
 		UI_DrawStringSwitchType();
 		DrawCss(gSettingCodeType, gSettingCode);
@@ -937,7 +936,6 @@ void MENU_DrawSetting(void)
 		gSettingCode = gVfoState[gSettings.CurrentVfo].TX.Code;
 		gSettingCodeType = gVfoState[gSettings.CurrentVfo].TX.CodeType;
 		MENU_SetMaxCssValues();
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingArrow(0);
 		UI_DrawStringSwitchType();
 		DrawCss(gSettingCodeType, gSettingCode);
@@ -945,21 +943,18 @@ void MENU_DrawSetting(void)
 
 	case MENU_TX_POWER:
 		gSettingIndex = gVfoState[gSettings.CurrentVfo].bIsLowPower;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingTxPower();
 		break;
 
 	case MENU_MIC_GAIN:
 		gSettingCurrentValue = gExtendedSettings.MicGainLevel;
 		gSettingMaxValues = 32;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingNumList(gSettingCurrentValue, gSettingMaxValues);
 		break;
 
 	case MENU_SQUELCH_MODE:
 		gSettingCurrentValue = gExtendedSettings.SqMode;
 		gSettingMaxValues = 4;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingSquelchMode(gSettingCurrentValue);
 		break;
 	
@@ -974,27 +969,23 @@ void MENU_DrawSetting(void)
 			gSettingCurrentValue = gExtendedSettings.SqGlitchBase;
 		}
 		gSettingMaxValues = 255;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingNumList(gSettingCurrentValue, gSettingMaxValues);
 		break;
 
 	case MENU_MODULATION:
 		gSettingCurrentValue = gVfoState[gSettings.CurrentVfo].gModulationType;
 		gSettingMaxValues = 4;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingModulation(gSettingCurrentValue);
 		break;
 
 	case MENU_BAND_WIDTH:
 		gSettingIndex = gVfoState[gSettings.CurrentVfo].bIsNarrow;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingBandwidth();
 		break;
 
 	case MENU_LIST_TO_SCAN:
 		gSettingCurrentValue = gExtendedSettings.ScanAll ? 8 : gExtendedSettings.CurrentScanList;
 		gSettingMaxValues = 9;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingScanlist(gSettingCurrentValue);
 		break;
 
@@ -1013,21 +1004,18 @@ void MENU_DrawSetting(void)
 	case MENU_BUSY_LOCK:
 		gSettingCurrentValue = gVfoState[gSettings.CurrentVfo].BCL;
 		gSettingMaxValues = 3;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingBusyLock(gSettingCurrentValue);
 		break;
 
 	case MENU_SCRAMBLER:
 		gSettingCurrentValue = gVfoState[gSettings.CurrentVfo].Scramble;
 		gSettingMaxValues = 9;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawScrambler(gSettingCurrentValue);
 		break;
 
 	case MENU_DCS_ENCRYPT:
 		gSettingCurrentValue = gVfoState[gSettings.CurrentVfo].Encrypt;
 		gSettingMaxValues = 4;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawEncrypt(gSettingCurrentValue);
 		break;
 
@@ -1039,15 +1027,12 @@ void MENU_DrawSetting(void)
 			gSettingCurrentValue = 0;
 		}
 		gSettingGolay = gVfoState[gSettings.CurrentVfo].Golay;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawSettingArrow(0);
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawMute(gSettingCurrentValue, gSettingGolay, true);
 		return;
 
 	case MENU_CH_NAME:
 		gSettingMaxValues = 1;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawActivateBy();
 		T9State = 0;
 		EditSize = 10;
@@ -1063,7 +1048,6 @@ void MENU_DrawSetting(void)
 	case MENU_DELETE_CH:
 		gSettingMaxValues = 999;
 		gSettingCurrentValue = gSettings.VfoChNo[gSettings.CurrentVfo];
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawChannelName(gSettingCurrentValue);
 		break;
 
@@ -1086,7 +1070,6 @@ void MENU_DrawSetting(void)
 	case MENU_MENU_LONG:
 	case MENU_EXIT_LONG:
 		gSettingMaxValues = ACTIONS_COUNT;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		if (gMenuIndex >= MENU_0_LONG) {
 			gSettingCurrentValue = gExtendedSettings.KeyShortcut[gMenuIndex - MENU_0_LONG] % ACTIONS_COUNT;
 		} else {
@@ -1102,28 +1085,24 @@ void MENU_DrawSetting(void)
 	case MENU_DTMF_DELAY:
 		gSettingCurrentValue = gDTMF_Settings.Delay;
 		gSettingMaxValues = 21;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawDtmfDelay(gSettingCurrentValue);
 		break;
 
 	case MENU_DTMF_INTERVAL:
 		gSettingCurrentValue = gDTMF_Settings.Interval;
 		gSettingMaxValues = 18;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawDtmfInterval(gSettingCurrentValue);
 		break;
 
 	case MENU_DTMF_MODE:
 		gSettingCurrentValue = gDTMF_Settings.Mode;
 		gSettingMaxValues = 4;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawDtmfMode(gSettingCurrentValue);
 		break;
 
 	case MENU_DTMF_SELECT:
 		gSettingCurrentValue = gDTMF_Settings.Select;
 		gSettingMaxValues = 16;
-		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 		UI_DrawDtmfSelect(gSettingCurrentValue);
 		break;
 
@@ -1132,10 +1111,12 @@ void MENU_DrawSetting(void)
 		UI_DrawToggle();
 		break;
 
+#ifdef ENABLE_LIGHT_THEME
 	case MENU_DARK_MODE:
 		gSettingIndex = gExtendedSettings.DarkMode;
 		UI_DrawToggle();
 		break;
+#endif
 
 	case MENU_INITIALIZE:
 		UI_DrawToggle();

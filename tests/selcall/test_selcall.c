@@ -1,0 +1,54 @@
+#include <stdio.h>
+#include <string.h>
+#include "selcall.h"
+
+static int Fails;
+#define CHECK(x) do { if (!(x)) { printf("FAIL %d: %s\n", __LINE__, #x); Fails++; } } while (0)
+
+static uint32_t T = 5000;
+static int Send(const char *s, uint32_t Step)
+{
+	int Hits = 0;
+	for (; *s; s++) { T += Step; Hits += SELCALL_Feed(*s, T); }
+	return Hits;
+}
+
+int main(void)
+{
+	char b[14], l[15] = { 0 };
+
+	CHECK(!SELCALL_SetOwn("000", 3));
+	CHECK(!SELCALL_SetOwn("1A1", 3));
+	CHECK(!SELCALL_SetOwn("\xff\xff\xff", 0xFF));	/* blank flash */
+	CHECK(Send("101*102", 100) == 0);		/* off */
+	CHECK(SELCALL_SetOwn("101", 3));
+	CHECK(Send("101*102", 100) == 1);
+	CHECK(SELCALL_Count() == 1 && !memcmp(SELCALL_Get(0)->From, "102", 3) && !SELCALL_Get(0)->All);
+	CHECK(Send("101*102", 100) == 1 && SELCALL_Count() == 1);	/* repeated */
+	T += 5000; CHECK(Send("103*102", 100) == 0);	/* for others */
+	T += 5000; CHECK(Send("101*101", 100) == 0);	/* own echo */
+	T += 5000; CHECK(Send("101*10", 100) == 0);	/* truncated */
+	T += 5000; CHECK(Send("2", 100) == 0);		/* rest after the gap */
+	T += 5000; CHECK(Send("101#102", 100) == 0);
+	T += 5000; CHECK(Send("101*1A2", 100) == 0);
+	T += 5000; CHECK(Send("9101*103", 100) == 1);	/* stray leading digit */
+	CHECK(SELCALL_Count() == 2 && !memcmp(SELCALL_Get(0)->From, "103", 3));
+	T += 5000; CHECK(Send("000*102", 100) == 1 && SELCALL_Get(0)->All);
+	T += 5000; CHECK(Send("101*102", 1600) == 0);	/* too slow */
+	for (int i = 0; i < 12; i++) {
+		char s[8]; snprintf(s, sizeof s, "101*2%02d", i); T += 5000; CHECK(Send(s, 100) == 1);
+	}
+	CHECK(SELCALL_Count() == 8 && !memcmp(SELCALL_Get(0)->From, "211", 3) && !memcmp(SELCALL_Get(7)->From, "204", 3));
+	SELCALL_FormatAge(l, 0, T); CHECK(!strcmp(l, "1/8  0m ago   "));
+	SELCALL_FormatAge(l, 0, T + 12 * 60000); CHECK(!strcmp(l, "1/8 12m ago   "));
+	SELCALL_FormatAge(l, 0, T + 120 * 60000); CHECK(!strcmp(l, "1/8  2h ago   "));
+	CHECK(!memcmp(SELCALL_Name("101"), "RADIO 1 ", 8) && !memcmp(SELCALL_Name("103"), "RADIO 3 ", 8));
+	CHECK(!SELCALL_Name("100") && !SELCALL_Name("104") && !SELCALL_Name("201") && !SELCALL_Name("111"));
+	memcpy(b, "102-----------", 14);
+	CHECK(SELCALL_BuildCall(b, 3, 14) == 7 && !memcmp(b, "102*101", 7));
+	memcpy(b, "12A-----------", 14); CHECK(SELCALL_BuildCall(b, 3, 14) == 3 && b[3] == '-');
+	CHECK(SELCALL_BuildCall(b, 4, 14) == 4);
+	T = 0xFFFFFF00u; CHECK(Send("101*105", 100) == 1);	/* counter wrap */
+	printf(Fails ? "%d failures\n" : "all tests ok\n", Fails);
+	return Fails != 0;
+}

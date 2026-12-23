@@ -21,6 +21,9 @@
 #include "driver/pins.h"
 #include "driver/serial-flash.h"
 #include "helper/dtmf.h"
+#ifdef ENABLE_SELCALL
+#include "helper/selcall.h"
+#endif
 #include "misc.h"
 #include "radio/hardware.h"
 #include "radio/settings.h"
@@ -120,6 +123,10 @@ void SETTINGS_LoadSettings(void)
 	SFLASH_Read(&gSettings, 0x3C1030, sizeof(gSettings));
 	SFLASH_Read(&gDTMF_Settings, 0x3C9D20, sizeof(gDTMF_Settings));
 	SFLASH_Read(&gDTMF_Contacts, 0x3C9D30, sizeof(gDTMF_Contacts));
+#ifdef ENABLE_SELCALL
+	// Contact 16 holds the code of this radio.
+	SELCALL_SetOwn(gDTMF_Contacts[15].String, gDTMF_Contacts[15].Length);
+#endif
 	SFLASH_Read(&gDTMF_Kill, 0x3C9E30, sizeof(gDTMF_Kill));
 	SFLASH_Read(&gDTMF_Stun, 0x3C9E40, sizeof(gDTMF_Stun));
 	SFLASH_Read(&gDTMF_Wake, 0x3C9E50, sizeof(gDTMF_Wake));

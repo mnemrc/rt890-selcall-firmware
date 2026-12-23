@@ -1,0 +1,123 @@
+# Guida all'uso
+
+Tra parentesi c'è il nome della voce nella versione inglese. "Lungo" vuol dire tenere premuto.
+
+## Primi passi
+
+| Per | Fai |
+|---|---|
+| Passare da frequenza a canale e viceversa | **#** |
+| Andare a un canale | 3 cifre, per esempio `001`; con meno cifre conferma con **MENU** |
+| Andare a una frequenza | scrivila e conferma con **MENU** |
+| Passare dalla riga sopra a quella sotto | **EXIT** |
+| Successivo, precedente | **SU**, **GIÙ** |
+| Aprire il menu | **MENU**; con 2 cifre salti a una voce |
+
+L'etichetta **MAIN** indica la riga in uso. La frequenza dell'altra è attenuata.
+
+## Leggere lo schermo
+
+- **A sinistra**: `FM`, `AM`, `LSB` o `USB`; `RX` o `TX` quando la radio è attiva.
+- **Cifre da 1 a 8**: le liste di scansione a cui appartiene il canale.
+- **A destra**: canale, tono, potenza (`H` alta, `L` bassa), banda (`W` larga, `N` stretta).
+- **In ricezione**: barra del segnale e livello in dBm.
+- **Un cerchio sbarrato al posto di H o L**: la trasmissione è bloccata.
+
+## Tasti predefiniti
+
+Valgono per una radio senza tasti già salvati. Se arrivi da un altro firmware possono restare quelli vecchi.
+Si cambiano dal menu (**Tasto 0 lungo** e seguenti) o si ripristinano con **Reset tasti** (Reset Keys).
+
+| Tasto | Pressione lunga |
+|---|---|
+| 0 | Radio FM |
+| 1 | Scansione |
+| 2 | AM fix |
+| 3 | VOX |
+| 4 | Potenza TX |
+| 5 | Squelch |
+| 6 | Doppio ascolto |
+| 7 | Luce schermo |
+| 8 | Passo di frequenza |
+| 9 | Canale predefinito |
+| * | Mostra la frequenza TX |
+| # | Blocco tasti |
+| MENU | Invio DTMF |
+| EXIT | Una o due righe |
+
+| Tasto laterale | Breve | Lungo |
+|---|---|---|
+| 1 | Monitor | Rilevatore di frequenza |
+| 2 | Roger beep | Torcia |
+
+**Spettro** (Spectrum) e **Chiamate** (Call List) non hanno un tasto: assegnalo dal menu.
+
+## All'accensione
+
+| Tieni premuto | Effetto |
+|---|---|
+| I due tasti laterali | Modalità flash |
+| Laterale 1 + # | Attiva o toglie il blocco trasmissione: la radio ascolta soltanto |
+| Laterale 2 + # | Attiva o toglie i limiti di banda |
+
+## Selettive
+
+Ogni radio ha un codice di 3 cifre. La chiamata suona solo sulla radio a cui è diretta.
+
+### Configurazione
+
+1. Scrivi il codice di questa radio, per esempio `101`, nel **contatto DTMF 16** con [CHIRP](https://chirpmyradio.com) e
+   il driver in [tools/chirp](../tools/chirp). Se è vuoto, le selettive sono spente.
+2. Lascia **Modo DTMF** (DTMF Mode) spento, altrimenti la radio manda un contatto a ogni PTT.
+3. Lascia vuoti i codici kill e stun: chi li trasmette può bloccare la radio.
+4. Spegni e riaccendi.
+5. Assegna **Chiamate** a un tasto.
+
+I nomi dei codici da 101 in poi sono in [selcall_names.h](../helper/selcall_names.h), massimo 8 caratteri. Per cambiarli
+bisogna ricompilare. Un codice senza nome appare come numero.
+
+### Chiamare
+
+Apri l'invio DTMF (di base **MENU** lungo), scrivi il codice e premi PTT. La radio aggiunge il proprio: `102` parte
+come `102*101`. Con `000` chiami tutti. Se il codice è impostato, ogni invio di 3 cifre diventa una chiamata.
+
+### Ricevere
+
+La radio suona quando chi chiama rilascia il PTT, anche con il beep tasti spento, e mostra chi è per 10 secondi.
+**Chiamate** mostra le ultime 8: premi ancora per andare indietro. La lista si azzera allo spegnimento.
+
+Non c'è conferma: se si perde una cifra, si perde la chiamata. Se manca la prima cifra, alza **Ritardo DTMF**.
+
+## Trovare una frequenza o un subtono
+
+Apri **Rileva freq** (Freq Detect) e trasmetti da vicino. **#** passa da VHF a UHF.
+
+Per il subtono del canale in uso premi **\*** nel rilevatore. Il codice CTCSS o DCS appare mentre qualcuno trasmette.
+Per ascoltare non serve: senza tono RX si sente tutto.
+
+## Spettro
+
+| Tasto | Effetto |
+|---|---|
+| SU, GIÙ | Sposta il centro, o la frequenza se è in pausa |
+| 1 | Numero di passi |
+| 2, 5 | Banda successiva, precedente |
+| 3 | Modulazione |
+| 4 | Ampiezza del passo |
+| 6, 9 | Soglia squelch su, giù |
+| 7 | Pausa su una frequenza |
+| 8 | Tipo di visualizzazione |
+| 0 | Filtro |
+| * | Ritardo di scansione |
+| # | Stretta o larga |
+| MENU | Vai a quella frequenza |
+| EXIT | Esci |
+
+## Se qualcosa non va
+
+| Problema | Prova |
+|---|---|
+| Scrivendo un numero compare una frequenza | Premi **#** per passare ai canali |
+| Non trasmette | C'è un cerchio sbarrato? Togli il blocco trasmissione |
+| Gli aerei si sentono distorti | Metti **Modulazione** su `AM` |
+| Non si accende | Entra in modalità flash e riscrivi il firmware |

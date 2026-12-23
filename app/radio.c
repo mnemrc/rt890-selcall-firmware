@@ -31,6 +31,9 @@
 #include "driver/speaker.h"
 #include "driver/uart.h"
 #include "helper/dtmf.h"
+#ifdef ENABLE_SELCALL
+#include "helper/selcall.h"
+#endif
 #include "helper/helper.h"
 #include "helper/inputbox.h"
 #include "misc.h"
@@ -313,6 +316,9 @@ void RADIO_StartRX(void)
 		}
 		if (gSettings.TxPriority && gSettings.CurrentVfo != gCurrentVfo) {
 			gSettings.CurrentVfo ^= 1;
+			if (gSettings.DualDisplay) {
+				UI_DrawVfo(!gSettings.CurrentVfo);	// now dimmed
+			}
 			SETTINGS_SaveGlobals();
 		}
 	}
@@ -542,6 +548,9 @@ void RADIO_StartTX(bool bUseMic)
 			if (!gDTMF_InputMode) {
 				DTMF_PlayContact(&gDTMF_Contacts[gDTMF_Settings.Select]);
 			} else {
+#ifdef ENABLE_SELCALL
+				gDTMF_Input.Length = SELCALL_BuildCall(gDTMF_Input.String, gDTMF_Input.Length, sizeof(gDTMF_Input.String));
+#endif
 				DTMF_PlayContact(&gDTMF_Input);
 				DTMF_ResetString();
 				gDTMF_InputMode = false;

@@ -76,7 +76,6 @@ void UI_DrawToggle(void)
 		"Off",
 		"On ",
 	};
-	DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 	UI_DrawSettingOptionEx(Toggle[0], 3, 0);
 	UI_DrawSettingOptionEx(Toggle[1], 3, 1);
 }
@@ -104,7 +103,7 @@ void UI_DrawSettingArrow(uint8_t Selection)
 
 		for (j = 0; j < 16; j++) {
 			if (Pixel & 0x8000U) {
-				ST7735S_SendU16(COLOR_FOREGROUND);
+				ST7735S_SendU16(COLOR_BLUE);
 			} else {
 				ST7735S_SendU16(gColorBackground);
 			}
@@ -185,7 +184,11 @@ void UI_DrawActions(uint8_t Index)
 #else
 		"[DISABLED]  ",
 #endif
+#ifdef ENABLE_LIGHT_THEME
 		"Dark Mode   ",
+#else
+		"[DISABLED]  ",
+#endif
 		"AGC Mode    ",
 #ifdef ENABLE_REGISTER_EDIT
 		"Reg Editor  ",
@@ -195,6 +198,9 @@ void UI_DrawActions(uint8_t Index)
 		"Mic Gain    ",
 		"Modulation  ",
 		"Bandwidth   ",
+#ifdef ENABLE_SELCALL
+		"Call List   ",
+#endif
 	};
 
 	UI_DrawSettingOptionEx(Actions[Index], 12, 0);

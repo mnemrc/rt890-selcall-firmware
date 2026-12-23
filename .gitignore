@@ -10,3 +10,5 @@ external/SDK
 compile_commands.json
 tests/mb_host/mb_host_test
 __pycache__/
+tests/selcall/selcall_test
+spi_backup*

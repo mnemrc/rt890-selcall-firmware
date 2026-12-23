@@ -296,7 +296,7 @@ ACTION_LIST = [
     "TX power", "Squelch level", "Dual standby", "Backlight",
     "Frequency step", "Key beep", "Toggle scan list", "DTMF decode",
     "Dual display", "TX frequency", "Lock", "Spectrum", "Dark mode",
-    "AGC mode", "Register editor", "Mic gain", "Modulation", "Bandwidth",
+    "AGC mode", "Register editor", "Mic gain", "Modulation", "Bandwidth", "Call list",
 ]
 SIDE_KEYS = ["Side key 1 long press", "Side key 1 short press",
              "Side key 2 long press", "Side key 2 short press"]

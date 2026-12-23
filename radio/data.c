@@ -19,6 +19,11 @@
 #include "driver/delay.h"
 #include "helper/dtmf.h"
 #include "helper/helper.h"
+#ifdef ENABLE_SELCALL
+#include "helper/selcall.h"
+#include "radio/scheduler.h"
+#include "task/selcall.h"
+#endif
 #include "misc.h"
 #include "radio/data.h"
 #include "radio/hardware.h"
@@ -127,6 +132,12 @@ bool DATA_ReceiverCheck(void)
 			gDTMF_String[i] = 0;
 		}
 		gDTMF_String[gDTMF_WriteIndex++] = DTMF_GetCharacterFromKey((Result >> 8) & 0xFU);
+
+#ifdef ENABLE_SELCALL
+		if (gSettings.DtmfState == DTMF_STATE_NORMAL && SELCALL_Feed(gDTMF_String[gDTMF_WriteIndex - 1], gTimeSinceBoot)) {
+			gSelCallPending = true;
+		}
+#endif
 
 		if (gDTMF_Wake.Length == 0 || !DTMF_strcmp(&gDTMF_Wake, gDTMF_String)) {
 			if (gSettings.DtmfState == DTMF_STATE_KILLED) {

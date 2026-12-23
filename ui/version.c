@@ -29,7 +29,9 @@ void UI_DrawVersion(void)
 	}
 	DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 	UI_DrawString(24, 48, "OEFW Community", 14);
-	UI_DrawString(24, 24, "V0.0", 4);
+	gColorForeground = COLOR_BLUE;
+	UI_DrawString(24, 24, "mnemrc", 6);
+	gColorForeground = COLOR_FOREGROUND;
 	UI_DrawString(80, 24, Version, 10);
 }
 

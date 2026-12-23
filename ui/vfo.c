@@ -31,6 +31,9 @@ static void DrawBandwidth(bool bIsNarrow, uint8_t Vfo)
 
 void UI_DrawVfo(uint8_t Vfo)
 {
+	// The frequency that is not selected is dimmed
+	const uint16_t Idle = Vfo == gSettings.CurrentVfo ? COLOR_FOREGROUND : COLOR_GREY;
+
 	UI_DrawName(Vfo, gVfoState[Vfo].Name);
 	gColorForeground = COLOR_FOREGROUND;
 #ifdef ENABLE_SCANLIST_DISPLAY
@@ -64,11 +67,11 @@ void UI_DrawVfo(uint8_t Vfo)
 			gColorForeground = COLOR_RED;
 		} else {
 			UI_DrawExtra(0, gVfoState[Vfo].gModulationType, Vfo);
-			gColorForeground = COLOR_FOREGROUND;
+			gColorForeground = Idle;
 		}
 	} else {
 		UI_DrawExtra(0, gVfoState[Vfo].gModulationType, Vfo);
-		gColorForeground = COLOR_FOREGROUND;
+		gColorForeground = Idle;
 	}
 
 	if (gSettings.CurrentVfo == Vfo && gFrequencyReverse) {

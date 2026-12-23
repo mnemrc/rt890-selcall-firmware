@@ -62,17 +62,23 @@ void DISPLAY_DrawRectangle1(uint8_t X, uint8_t Y, uint8_t H, uint8_t W, uint16_t
 
 void UI_SetColors(uint8_t DarkMode)
 {
-	if (DarkMode) {
-		COLOR_BACKGROUND = COLOR_RGB( 0,  0,  0);
-		COLOR_FOREGROUND = COLOR_RGB(31, 63, 31);
-	} else {
+#ifdef ENABLE_LIGHT_THEME
+	if (!DarkMode) {
 		COLOR_BACKGROUND = COLOR_RGB(31, 63, 31);
 		COLOR_FOREGROUND = COLOR_RGB( 0,  0,  0);
+		COLOR_RED   = COLOR_RGB(26,  4,  4);
+		COLOR_GREEN = COLOR_RGB( 0, 38,  8);
+		COLOR_BLUE  = COLOR_RGB( 0, 22, 28);
+	} else
+#endif
+	{
+		COLOR_BACKGROUND = COLOR_RGB( 0,  0,  0);
+		COLOR_FOREGROUND = COLOR_RGB(31, 63, 31);
+		COLOR_RED   = COLOR_RGB(31, 20, 10);
+		COLOR_GREEN = COLOR_RGB( 8, 56, 14);
+		COLOR_BLUE  = COLOR_RGB(10, 50, 31);
 	}
-	COLOR_RED   = COLOR_RGB(31,  0,  0);
-	COLOR_GREEN = COLOR_RGB( 0, 63,  0);
-	COLOR_BLUE  = COLOR_RGB( 0,  0, 31);
-	COLOR_GREY  = COLOR_RGB(16, 32, 16);
+	COLOR_GREY = COLOR_RGB(16, 32, 16);
 
 	gColorBackground = COLOR_BACKGROUND;
 	gColorForeground = COLOR_FOREGROUND;

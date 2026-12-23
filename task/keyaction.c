@@ -52,6 +52,9 @@
 #include "task/keys.h"
 #include "task/scanner.h"
 #include "task/screen.h"
+#ifdef ENABLE_SELCALL
+#include "task/selcall.h"
+#endif
 #include "task/sidekeys.h"
 #include "task/vox.h"
 #include "ui/dialog.h"
@@ -400,12 +403,14 @@ void KeypressAction(uint8_t Action) {
 				UI_DrawDialogText(DIALOG_KEY_BEEP, gSettings.KeyBeep);
 				break;
 
+#ifdef ENABLE_LIGHT_THEME
             case ACTION_DARK_MODE:
                 gExtendedSettings.DarkMode ^= 1;
 		        SETTINGS_SaveGlobals();
 		        UI_SetColors(gExtendedSettings.DarkMode);
                 UI_DrawMain(FALSE);
                 break;
+#endif
 			
 			case ACTION_AGC_MODE:
 				BK4819_ToggleAGCMode();
@@ -436,6 +441,12 @@ void KeypressAction(uint8_t Action) {
 				UI_DrawVfo(gSettings.CurrentVfo);
 				CHANNELS_SaveVfo();
 				break;
+
+#ifdef ENABLE_SELCALL
+			case ACTION_CALL_LIST:
+				SELCALL_ShowList();
+				break;
+#endif
 		}
 	}
 }
