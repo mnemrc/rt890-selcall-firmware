@@ -421,8 +421,8 @@ void UI_DrawSettingRepeaterMode(uint8_t Index)
 
 void UI_DrawSettingTxPower(void)
 {
-	UI_DrawSettingOptionEx("Alta", 4, 0);
-	UI_DrawSettingOptionEx("Bas.", 4, 1);
+	UI_DrawSettingOptionEx("Alta ", 5, 0);
+	UI_DrawSettingOptionEx("Bassa", 5, 1);
 }
 
 void UI_DrawSettingSquelchMode(uint8_t Index)
@@ -453,8 +453,8 @@ void UI_DrawSettingModulation(uint8_t Index)
 
 void UI_DrawSettingBandwidth(void)
 {
-	UI_DrawSettingOptionEx("Larga ", 6, 0);
-	UI_DrawSettingOptionEx("Strett", 6, 1);
+	UI_DrawSettingOptionEx("Larga  ", 7, 0);
+	UI_DrawSettingOptionEx("Stretta", 7, 1);
 }
 
 void UI_DrawSettingBusyLock(uint8_t Index)

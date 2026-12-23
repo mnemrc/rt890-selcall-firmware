@@ -52,9 +52,9 @@ void UI_DrawDialogText(UI_DialogText_t Text, bool bSet)
 
 	case DIALOG_TX_POWER:
 		if (bSet) {
-			UI_DrawString(10, 48, "Potenza: B ", 11);
+			UI_DrawString(10, 48, "Potenza: Bassa", 14);
 		} else {
-			UI_DrawString(10, 48, "Potenza: A ", 11);
+			UI_DrawString(10, 48, "Potenza: Alta ", 14);
 		}
 		break;
 
