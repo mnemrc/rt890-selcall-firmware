@@ -141,7 +141,7 @@ const char *SELCALL_Name(const char *pCode)
 
 void SELCALL_FormatAge(char *pOut, uint8_t Index, uint32_t Now)
 {
-	static const char Tail[] = " ago";
+	static const char Tail[] = " fa ";
 	uint32_t Age = (Now - History[Index].Time) / 60000U;
 	char Unit = 'm';
 	uint8_t i;

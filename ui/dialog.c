@@ -29,22 +29,22 @@ void UI_DrawDialogText(UI_DialogText_t Text, bool bSet)
 	switch (Text) {
 	case DIALOG_AM_FIX:
 		if (bSet) {
-			UI_DrawString(10, 48, "AM Fix: On", 10);
+			UI_DrawString(10, 48, "AM Fix: Si", 10);
 		} else {
 			UI_DrawString(10, 48, "AM Fix: Off", 11);
 		}
 		break;
 	case DIALOG_TX_PRIORITY:
 		if (bSet) {
-			UI_DrawString(10, 48, "TX PRI: Busy", 12);
+			UI_DrawString(10, 48, "TX PRI: Occ.", 12);
 		} else {
-			UI_DrawString(10, 48, "TX PRI: Edit", 12);
+			UI_DrawString(10, 48, "TX PRI: Sel.", 12);
 		}
 		break;
 
 	case DIALOG_VOX:
 		if (bSet) {
-			UI_DrawString(10, 48, "VOX: On ", 8);
+			UI_DrawString(10, 48, "VOX: Si ", 8);
 		} else {
 			UI_DrawString(10, 48, "VOX: Off", 8);
 		}
@@ -52,42 +52,42 @@ void UI_DrawDialogText(UI_DialogText_t Text, bool bSet)
 
 	case DIALOG_TX_POWER:
 		if (bSet) {
-			UI_DrawString(10, 48, "Power: Low ", 11);
+			UI_DrawString(10, 48, "Potenza: B ", 11);
 		} else {
-			UI_DrawString(10, 48, "Power: High", 11);
+			UI_DrawString(10, 48, "Potenza: A ", 11);
 		}
 		break;
 
 	case DIALOG_DUAL_STANDBY:
 		if (bSet) {
-			UI_DrawString(10, 48, "Dual Standby: On ", 17);
+			UI_DrawString(10, 48, "Doppio asc: Si   ", 17);
 		} else {
-			UI_DrawString(10, 48, "Dual Standby: Off", 17);
+			UI_DrawString(10, 48, "Doppio asc: Off  ", 17);
 		}
 		break;
 	
 	case DIALOG_KEY_BEEP:
 		if (bSet) {
-			UI_DrawString(10, 48, "Key Beep: On ", 13);
+			UI_DrawString(10, 48, "Beep: Si     ", 13);
 		} else {
-			UI_DrawString(10, 48, "Key Beep: Off", 13);
+			UI_DrawString(10, 48, "Beep: Off    ", 13);
 		}
 		break;
 
 	case DIALOG_TOGGLE_SCANLIST:
 		if (bSet) {
-			UI_DrawString(10, 48, "SList: Ch Added", 15);
+			UI_DrawString(10, 48, "Canale in lista", 15);
 		} else {
-			UI_DrawString(10, 48, "SList: Ch Removed", 17);
+			UI_DrawString(10, 48, "Canale tolto     ", 17);
 		}
 		break;
 
 	case DIALOG_PLEASE_CHARGE:
-		UI_DrawString(10, 48, "Please Charge!", 14);
+		UI_DrawString(10, 48, "Batt. scarica!", 14);
 		break;
 
 	case DIALOG_NO_CH_AVAILABLE:
-		UI_DrawString(10, 48, "No CH Available", 15);
+		UI_DrawString(10, 48, "Nessun canale  ", 15);
 		break;
 	}
 

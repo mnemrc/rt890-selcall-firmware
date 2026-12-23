@@ -721,7 +721,7 @@ void UI_DrawRX(uint8_t Vfo)
 void UI_DrawDTMF(void)
 {
 	gColorForeground = COLOR_RED;
-	UI_DrawString(10, 54, "DTMF Input :", 12);
+	UI_DrawString(10, 54, "Invio DTMF :", 12);
 	UI_DrawString(10, 38, gDTMF_Input.String, 14);
 }
 
@@ -920,7 +920,7 @@ void UI_DrawBootVoltage(uint8_t X, uint8_t Y)
 	gShortString[2] = gShortString[1];
 	gShortString[1] = '.';
 	gShortString[3] = 'V';
-	UI_DrawString(X, Y, "Voltage:", 8);
+	UI_DrawString(X, Y, "Tens.:  ", 8);
 	UI_DrawString(X + 72, Y, gShortString, 4);
 }
 
@@ -956,7 +956,7 @@ void UI_DrawStringSwitchType(void)
 {
 	DISPLAY_DrawRectangle0(1, 20, 159, 1, COLOR_RGB(31, 53, 0));
 	gColorForeground = COLOR_RED;
-	UI_DrawString(4, 18, "Switch type by [*]", 18);
+	UI_DrawString(4, 18, "Cambia tipo: [*]  ", 18);
 	gColorForeground = COLOR_FOREGROUND;
 }
 
@@ -1028,7 +1028,7 @@ void UI_DrawScanFrequency(uint32_t Frequency)
 void UI_DrawCtdcScan(void)
 {
 	gColorForeground = COLOR_RED;
-	UI_DrawString(80, 72, "CTDC Scan", 9);
+	UI_DrawString(80, 72, "Scan CTDC", 9);
 }
 
 void UI_DrawCtcssCode(uint16_t Code)
@@ -1082,7 +1082,7 @@ void UI_DrawMuteInfo(bool bIs24Bit, uint32_t Golay)
 void UI_DrawNone(void)
 {
 	gColorForeground = COLOR_RED;
-	UI_DrawString(80, 40, "None", 4);
+	UI_DrawString(80, 40, "No  ", 4);
 }
 #endif
 

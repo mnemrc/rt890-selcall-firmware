@@ -39,9 +39,9 @@ int main(void)
 		char s[8]; snprintf(s, sizeof s, "101*2%02d", i); T += 5000; CHECK(Send(s, 100) == 1);
 	}
 	CHECK(SELCALL_Count() == 8 && !memcmp(SELCALL_Get(0)->From, "211", 3) && !memcmp(SELCALL_Get(7)->From, "204", 3));
-	SELCALL_FormatAge(l, 0, T); CHECK(!strcmp(l, "1/8  0m ago   "));
-	SELCALL_FormatAge(l, 0, T + 12 * 60000); CHECK(!strcmp(l, "1/8 12m ago   "));
-	SELCALL_FormatAge(l, 0, T + 120 * 60000); CHECK(!strcmp(l, "1/8  2h ago   "));
+	SELCALL_FormatAge(l, 0, T); CHECK(!strcmp(l, "1/8  0m fa    "));
+	SELCALL_FormatAge(l, 0, T + 12 * 60000); CHECK(!strcmp(l, "1/8 12m fa    "));
+	SELCALL_FormatAge(l, 0, T + 120 * 60000); CHECK(!strcmp(l, "1/8  2h fa    "));
 	CHECK(!memcmp(SELCALL_Name("101"), "RADIO 1 ", 8) && !memcmp(SELCALL_Name("103"), "RADIO 3 ", 8));
 	CHECK(!SELCALL_Name("100") && !SELCALL_Name("104") && !SELCALL_Name("201") && !SELCALL_Name("111"));
 	memcpy(b, "102-----------", 14);

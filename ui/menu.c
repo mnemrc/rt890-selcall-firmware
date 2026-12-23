@@ -41,7 +41,7 @@ void UI_DrawSettingRoger(uint8_t Index)
 		"Off    ",
 		"Roger 1",
 		"Roger 2",
-		"Send ID",
+		"ID     ",
 	};
 
 	UI_DrawSettingOptionEx(Mode[Index], 7, 0);
@@ -52,9 +52,9 @@ void UI_DrawDtmfMode(uint8_t Index)
 {
 	static const char Mode[4][16] = {
 		"Off             ",
-		"TX Start        ",
-		"TX End          ",
-		"TX Start - End  ",
+		"Inizio TX       ",
+		"Fine TX         ",
+		"Inizio-fine TX  ",
 	};
 
 	UI_DrawSettingOption(Mode[Index], 0);
@@ -74,7 +74,7 @@ void UI_DrawToggle(void)
 {
 	static const char Toggle[2][3] = {
 		"Off",
-		"On ",
+		"Si ",
 	};
 	UI_DrawSettingOptionEx(Toggle[0], 3, 0);
 	UI_DrawSettingOptionEx(Toggle[1], 3, 1);
@@ -137,69 +137,69 @@ void UI_DrawDtmfDelay(uint8_t Delay)
 void UI_DrawActions(uint8_t Index)
 {
 	static const char Actions[][12] = {
-		"None        ",
+		"Nessuna     ",
 		"Monitor     ",
 #ifdef ENABLE_FREQ_DETECTOR
-		"Freq Detect ",
+		"Rileva freq ",
 #else
-		"[DISABLED]  ",
+		"[ASSENTE]   ",
 #endif
-		"Repeat Mode ",
-		"Preset CH   ",
-		"Local Alarm ",
-		"Remote Alarm",
+		"Ripetitore  ",
+		"CH predef.  ",
+		"Allarme loc.",
+		"Allarme rem.",
 #ifdef ENABLE_NOAA
 		"NOAA        ",
 #else
-		"[DISABLED]  ",
+		"[ASSENTE]   ",
 #endif
-		"Send Tone   ",
-		"Roger Beep  ",
+		"Invia tono  ",
+		"Roger beep  ",
 #ifdef ENABLE_FM_RADIO
-		"FM Radio    ",
+		"Radio FM    ",
 #else
-		"[DISABLED]  ",
+		"[ASSENTE]   ",
 #endif
-		"Freq Scanner",
-		"Flashlight  ",
+		"Scansione   ",
+		"Torcia      ",
 #ifdef ENABLE_AM_FIX
 		"AM Fix      ",
 #else
-		"[DISABLED]  ",
+		"[ASSENTE]   ",
 #endif
 		"VOX         ",
-		"TX Power    ",
-		"SQ Level    ",
-		"Dual Standby",
-		"Backlight   ",
-		"Freq Step   ",
-		"Key Beep    ",
-		"Toggle SList",
-		"DTMF Decode ",
-		"Dual Display",
-		"TX Frequency",
-		"Lock        ",
+		"Potenza TX  ",
+		"Squelch     ",
+		"Doppio asc. ",
+		"Luce schermo",
+		"Passo freq  ",
+		"Beep tasti  ",
+		"Lista scan. ",
+		"Invio DTMF  ",
+		"Doppio sch. ",
+		"Frequenza TX",
+		"Blocco tasti",
 #ifdef ENABLE_SPECTRUM
-		"Spectrum    ",
+		"Spettro     ",
 #else
-		"[DISABLED]  ",
+		"[ASSENTE]   ",
 #endif
 #ifdef ENABLE_LIGHT_THEME
-		"Dark Mode   ",
+		"Tema scuro  ",
 #else
-		"[DISABLED]  ",
+		"[ASSENTE]   ",
 #endif
-		"AGC Mode    ",
+		"Modo AGC    ",
 #ifdef ENABLE_REGISTER_EDIT
-		"Reg Editor  ",
+		"Editor reg. ",
 #else
-		"[DISABLED]  ",
+		"[ASSENTE]   ",
 #endif
-		"Mic Gain    ",
-		"Modulation  ",
-		"Bandwidth   ",
+		"Guadagno mic",
+		"Modulazione ",
+		"Larg. banda ",
 #ifdef ENABLE_SELCALL
-		"Call List   ",
+		"Chiamate    ",
 #endif
 	};
 
@@ -270,9 +270,9 @@ void UI_DrawEncrypt(uint8_t Index)
 {
 	static const char Mode[4][9] = {
 		"Off      ",
-		"Encrypt 1",
-		"Encrypt 2",
-		"Encrypt 3",
+		"Cifrato 1",
+		"Cifrato 2",
+		"Cifrato 3",
 	};
 
 	UI_DrawSettingOptionEx(Mode[Index], 9, 0);
@@ -295,7 +295,7 @@ void UI_DrawActivateBy(void)
 	DISPLAY_Fill(1, 158, 1, 19, gColorBackground);
 	DISPLAY_DrawRectangle0(1, 20, 159, 1, gSettings.BorderColor);
 	gColorForeground = COLOR_RED;
-	UI_DrawString(20, 18, "Activate by [#]", 15);
+	UI_DrawString(20, 18, "Attiva con [#] ", 15);
 	gColorForeground = COLOR_FOREGROUND;
 }
 
@@ -314,8 +314,8 @@ void UI_DrawCursor(uint8_t X, bool bVisible)
 
 void UI_DrawTxPriority(void)
 {
-	UI_DrawSettingOptionEx("Edit", 4, 0);
-	UI_DrawSettingOptionEx("Busy", 4, 1);
+	UI_DrawSettingOptionEx("Sel.", 4, 0);
+	UI_DrawSettingOptionEx("Occ.", 4, 1);
 }
 
 void UI_DrawFrequencyStep(uint8_t Index)
@@ -398,8 +398,8 @@ void UI_DrawLevel(uint8_t Index)
 
 void UI_DrawScanDirection(void)
 {
-	UI_DrawSettingOptionEx("Up  ", 4, 0);
-	UI_DrawSettingOptionEx("Down", 4, 1);
+	UI_DrawSettingOptionEx("Su  ", 4, 0);
+	UI_DrawSettingOptionEx("Giu ", 4, 1);
 }
 
 void UI_DrawDeviceName(const char *pName)
@@ -411,8 +411,8 @@ void UI_DrawSettingRepeaterMode(uint8_t Index)
 {
 	static const char Mode[3][13] = {
 		"Off          ",
-		"Talkaround   ",
-		"Freq Reversal",
+		"Diretta      ",
+		"Inversa      ",
 	};
 
 	UI_DrawSettingOptionEx(Mode[Index], 13, 0);
@@ -421,8 +421,8 @@ void UI_DrawSettingRepeaterMode(uint8_t Index)
 
 void UI_DrawSettingTxPower(void)
 {
-	UI_DrawSettingOptionEx("High", 4, 0);
-	UI_DrawSettingOptionEx("Low ", 4, 1);
+	UI_DrawSettingOptionEx("Alta", 4, 0);
+	UI_DrawSettingOptionEx("Bas.", 4, 1);
 }
 
 void UI_DrawSettingSquelchMode(uint8_t Index)
@@ -453,15 +453,15 @@ void UI_DrawSettingModulation(uint8_t Index)
 
 void UI_DrawSettingBandwidth(void)
 {
-	UI_DrawSettingOptionEx("Wide  ", 6, 0);
-	UI_DrawSettingOptionEx("Narrow", 6, 1);
+	UI_DrawSettingOptionEx("Larga ", 6, 0);
+	UI_DrawSettingOptionEx("Strett", 6, 1);
 }
 
 void UI_DrawSettingBusyLock(uint8_t Index)
 {
 	static const char Mode[3][7] = {
 		"Off    ",
-		"Carrier",
+		"Portan.",
 		"CTC/DCS",
 	};
 
@@ -472,9 +472,9 @@ void UI_DrawSettingBusyLock(uint8_t Index)
 void UI_DrawSettingScanResume(uint8_t Index)
 {
 	static const char Mode[3][16] = {
-			"Carrier Operated",	// 1
-			"Time Operated   ",	// 2
-			"No Resume       ",	// 3
+			"Segue portante  ",	// 1
+			"A tempo         ",	// 2
+			"Non riprende    ",	// 3
 	};
 	// Values start at 1 instead of 0 for this setting
 	UI_DrawSettingOption(Mode[Index], 0);

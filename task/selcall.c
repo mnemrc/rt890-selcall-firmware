@@ -19,14 +19,14 @@ static void Show(uint8_t Index)
 	char Line[SELCALL_LINE_LEN];
 	const SelCall_Entry_t *pEntry = SELCALL_Get(Index);
 	const char *pName = SELCALL_Name(pEntry->From);
-	const uint8_t Length = pEntry->All ? 9 : 5;	// of the word before the name
+	const uint8_t Length = pEntry->All ? 9 : 3;	// of the word before the name
 
 	UI_DrawDialog();
 	gColorForeground = COLOR_FOREGROUND;
 	if (SELCALL_Count() == 0) {
-		UI_DrawString(10, 48, "No calls", 8);
+		UI_DrawString(10, 48, "Nessuna chiamata", 16);
 	} else {
-		UI_DrawString(10, 54, pEntry->All ? "ALL from " : "From ", Length);
+		UI_DrawString(10, 54, pEntry->All ? "TUTTI da " : "Da ", Length);
 		SELCALL_FormatAge(Line, Index, gTimeSinceBoot);
 		UI_DrawString(10, 38, Line, SELCALL_LINE_LEN);
 		UI_DrawString(124, 38, pEntry->From, SELCALL_CODE_LEN);

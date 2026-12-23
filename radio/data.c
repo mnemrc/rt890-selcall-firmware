@@ -80,9 +80,9 @@ static void DrawReceivedFSKID(void)
 		UI_DrawDialog();
 		gColorForeground = COLOR_RED;
 		if (gCurrentVfo == 1) {
-			UI_DrawString(10, 54, "Area B ID:", 10);
+			UI_DrawString(10, 54, "ID area B:", 10);
 		} else {
-			UI_DrawString(10, 54, "Area A ID:", 10);
+			UI_DrawString(10, 54, "ID area A:", 10);
 		}
 		UI_DrawString(10, 38, FSK, 16);
 	}
