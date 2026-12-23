@@ -19,19 +19,23 @@ static void Show(uint8_t Index)
 	char Line[SELCALL_LINE_LEN];
 	const SelCall_Entry_t *pEntry = SELCALL_Get(Index);
 	const char *pName = SELCALL_Name(pEntry->From);
+	const char *pStatus = SELCALL_Status(pEntry->Status);
 	const uint8_t Length = pEntry->All ? 9 : 5;	// of the word before the name
 
-	UI_DrawDialog();
+	// Like UI_DrawDialog(), one line taller
+	DISPLAY_Fill(4, 156, 19, 77, COLOR_BACKGROUND);
+	UI_DrawFrame(4, 156, 19, 77, 2, COLOR_BLUE);
 	gColorForeground = COLOR_FOREGROUND;
 	if (SELCALL_Count() == 0) {
 		UI_DrawString(10, 48, "No calls", 8);
 	} else {
-		UI_DrawString(10, 54, pEntry->All ? "ALL from " : "From ", Length);
+		UI_DrawString(10, 70, pEntry->All ? "ALL from " : "From ", Length);
+		UI_DrawString(10, 54, pStatus ? pStatus : "Call          ", SELCALL_STATUS_LEN);
 		SELCALL_FormatAge(Line, Index, gTimeSinceBoot);
 		UI_DrawString(10, 38, Line, SELCALL_LINE_LEN);
 		UI_DrawString(124, 38, pEntry->From, SELCALL_CODE_LEN);
 		gColorForeground = COLOR_GREEN;
-		UI_DrawString(10 + Length * 8, 54, pName ? pName : pEntry->From, pName ? SELCALL_NAME_LEN : SELCALL_CODE_LEN);
+		UI_DrawString(10 + Length * 8, 70, pName ? pName : pEntry->From, pName ? SELCALL_NAME_LEN : SELCALL_CODE_LEN);
 	}
 	gRedrawScreen = true;
 	VOX_Timer = 10000;

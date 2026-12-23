@@ -4,6 +4,7 @@ static char Own[SELCALL_CODE_LEN];
 static bool bEnabled;
 static char Frame[SELCALL_FRAME_LEN];
 static uint8_t FrameLen;
+static uint8_t StatusStep;	/* after a call: 1 = a '*' may follow, 2 = then the status */
 static uint32_t LastDigit;
 static SelCall_Entry_t History[SELCALL_HISTORY];
 static uint8_t Count;
@@ -33,6 +34,7 @@ bool SELCALL_SetOwn(const char *pCode, uint8_t Length)
 {
 	bEnabled = Length == SELCALL_CODE_LEN && IsDigits(pCode) && !IsAll(pCode);
 	FrameLen = 0;
+	StatusStep = 0;
 	if (bEnabled) {
 		for (uint8_t i = 0; i < SELCALL_CODE_LEN; i++) {
 			Own[i] = pCode[i];
@@ -64,6 +66,7 @@ static void Store(const char *pFrom, bool bAll, uint32_t Now)
 		History[0].From[i] = pFrom[i];
 	}
 	History[0].All = bAll;
+	History[0].Status = 0;
 	History[0].Time = Now;
 }
 
@@ -77,8 +80,18 @@ bool SELCALL_Feed(char Digit, uint32_t Now)
 	}
 	if (Now - LastDigit > SELCALL_GAP_MS) {
 		FrameLen = 0;
+		StatusStep = 0;
 	}
 	LastDigit = Now;
+
+	if (StatusStep == 1 && Digit == '*') {
+		StatusStep = 2;
+	} else {
+		if (StatusStep == 2 && SELCALL_Status(Digit)) {
+			History[0].Status = Digit;
+		}
+		StatusStep = 0;
+	}
 
 	if (FrameLen == SELCALL_FRAME_LEN) {
 		for (uint8_t i = 1; i < SELCALL_FRAME_LEN; i++) {
@@ -96,6 +109,7 @@ bool SELCALL_Feed(char Digit, uint32_t Now)
 		return false;
 	}
 	FrameLen = 0;
+	StatusStep = 1;
 	Store(pFrom, bAll, Now);
 
 	return true;
@@ -103,15 +117,21 @@ bool SELCALL_Feed(char Digit, uint32_t Now)
 
 uint8_t SELCALL_BuildCall(char *pInput, uint8_t Length, uint8_t Size)
 {
-	if (!bEnabled || Length != SELCALL_CODE_LEN || Size < SELCALL_FRAME_LEN || !IsDigits(pInput)) {
+	const bool bStatus = SELCALL_InputStatus(pInput, Length) != 0;
+
+	if (!bEnabled || (Length != SELCALL_CODE_LEN && !bStatus) || Size < SELCALL_CALL_LEN || !IsDigits(pInput)) {
 		return Length;
+	}
+	if (bStatus) {
+		pInput[SELCALL_FRAME_LEN] = '*';
+		pInput[SELCALL_FRAME_LEN + 1] = pInput[SELCALL_CODE_LEN + 1];
 	}
 	pInput[SELCALL_CODE_LEN] = '*';
 	for (uint8_t i = 0; i < SELCALL_CODE_LEN; i++) {
 		pInput[SELCALL_CODE_LEN + 1 + i] = Own[i];
 	}
 
-	return SELCALL_FRAME_LEN;
+	return bStatus ? SELCALL_CALL_LEN : SELCALL_FRAME_LEN;
 }
 
 uint8_t SELCALL_Count(void)
@@ -137,6 +157,24 @@ const char *SELCALL_Name(const char *pCode)
 	Index = (pCode[1] - '0') * 10 + pCode[2] - '1';
 
 	return Index < sizeof(Names) / sizeof(Names[0]) ? Names[Index] : 0;
+}
+
+const char *SELCALL_Status(char Digit)
+{
+	static const char Texts[9][SELCALL_STATUS_LEN + 1] = {
+#include "selcall_status.h"
+	};
+
+	return Digit >= '1' && Digit <= '9' ? Texts[Digit - '1'] : 0;
+}
+
+const char *SELCALL_InputStatus(const char *pInput, uint8_t Length)
+{
+	if (!bEnabled || Length != SELCALL_CODE_LEN + 2 || !IsDigits(pInput) || pInput[SELCALL_CODE_LEN] != '*') {
+		return 0;
+	}
+
+	return SELCALL_Status(pInput[SELCALL_CODE_LEN + 1]);
 }
 
 void SELCALL_FormatAge(char *pOut, uint8_t Index, uint32_t Now)

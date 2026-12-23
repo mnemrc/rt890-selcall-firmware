@@ -48,6 +48,20 @@ int main(void)
 	CHECK(SELCALL_BuildCall(b, 3, 14) == 7 && !memcmp(b, "102*101", 7));
 	memcpy(b, "12A-----------", 14); CHECK(SELCALL_BuildCall(b, 3, 14) == 3 && b[3] == '-');
 	CHECK(SELCALL_BuildCall(b, 4, 14) == 4);
+	T += 5000; CHECK(Send("101*102*5", 100) == 1 && SELCALL_Get(0)->Status == '5');
+	CHECK(Send("101*102", 100) == 1 && !SELCALL_Get(0)->Status);	/* repeated without status */
+	T += 5000; CHECK(Send("5", 100) == 0 && !SELCALL_Get(0)->Status);
+	T += 5000; CHECK(Send("101*102*", 100) == 1);
+	T += 5000; CHECK(Send("5", 100) == 0 && !SELCALL_Get(0)->Status);	/* status too late */
+	T += 5000; CHECK(Send("101*102*0", 100) == 1 && !SELCALL_Get(0)->Status);
+	T += 5000; CHECK(Send("000*103*9", 100) == 1 && SELCALL_Get(0)->All && SELCALL_Get(0)->Status == '9');
+	T += 5000; CHECK(Send("103*102*4", 100) == 0 && SELCALL_Get(0)->Status == '9');	/* for others */
+	CHECK(strlen(SELCALL_Status('1')) == 14 && strlen(SELCALL_Status('9')) == 14 && !SELCALL_Status('0'));
+	memcpy(b, "102*5---------", 14);
+	CHECK(SELCALL_InputStatus(b, 5) == SELCALL_Status('5') && !SELCALL_InputStatus(b, 4));
+	CHECK(SELCALL_BuildCall(b, 5, 14) == 9 && !memcmp(b, "102*101*5", 9));
+	memcpy(b, "102*0---------", 14); CHECK(SELCALL_BuildCall(b, 5, 14) == 5 && b[5] == '-');
+	memcpy(b, "10255---------", 14); CHECK(SELCALL_BuildCall(b, 5, 14) == 5);
 	T = 0xFFFFFF00u; CHECK(Send("101*105", 100) == 1);	/* counter wrap */
 	printf(Fails ? "%d failures\n" : "all tests ok\n", Fails);
 	return Fails != 0;

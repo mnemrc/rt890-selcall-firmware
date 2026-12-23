@@ -81,13 +81,28 @@ requires a rebuild. A code without a name is shown as a number.
 Open DTMF dialing (**MENU** long by default), type the code and press PTT. The radio adds its own code: `102`
 is sent as `102*101`. Use `000` to call everyone. Once a code is set, every 3-digit DTMF dial becomes a call.
 
+### Send a status
+
+Dial the code, **\***, a number from 1 to 9 and press PTT: `102*5` is sent as `102*101*5`. The text appears before you
+send it, and on the other radio next to your name. `000*5` sends it to everyone.
+
+| No. | Text | No. | Text | No. | Text |
+|---|---|---|---|---|---|
+| 1 | OK, copied | 4 | Arrived | 7 | Heading back |
+| 2 | Call me back | 5 | Running late | 8 | Need help |
+| 3 | On my way | 6 | On a break | 9 | Where are you? |
+
+Only the number goes on air, so every radio needs the same list. The texts are in
+[selcall_status.h](../helper/selcall_status.h), up to 14 characters each. Changing them requires a rebuild. Radios with version 0.1.0 show
+a plain call.
+
 ### Receive
 
 The radio rings when the caller releases PTT, even with the key beep off, and shows the caller for 10 seconds.
 **Call List** shows the last 8 calls: press it again to go further back. The list is cleared at power off.
 
 There is no confirmation: if a digit is lost, the call is lost. If the first digit goes missing, raise **DTMF Delay**.
-Other radios can call too, by sending `101*102` as plain DTMF.
+Other radios can call too, by sending `101*102` or `101*102*5` as plain DTMF.
 
 ## Finding a frequency or a tone
 

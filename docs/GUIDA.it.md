@@ -85,6 +85,21 @@ bisogna ricompilare. Un codice senza nome appare come numero.
 Apri l'invio DTMF (di base **MENU** lungo), scrivi il codice e premi PTT. La radio aggiunge il proprio: `102` parte
 come `102*101`. Con `000` chiami tutti. Se il codice è impostato, ogni invio di 3 cifre diventa una chiamata.
 
+### Mandare uno stato
+
+Scrivi il codice, **\***, un numero da 1 a 9 e premi PTT: `102*5` parte come `102*101*5`. Il testo appare prima
+dell'invio, e sull'altra radio insieme al tuo nome. `000*5` lo manda a tutti.
+
+| N. | Testo | N. | Testo | N. | Testo |
+|---|---|---|---|---|---|
+| 1 | OK ricevuto | 4 | Arrivato | 7 | Sto rientrando |
+| 2 | Richiamami | 5 | In ritardo | 8 | Serve aiuto |
+| 3 | Sto arrivando | 6 | In pausa | 9 | Dove sei? |
+
+Via radio passa solo il numero, quindi tutte le radio devono avere la stessa lista. I testi sono in
+[selcall_status.h](../helper/selcall_status.h), massimo 14 caratteri. Per cambiarli bisogna ricompilare. Le radio con la versione 0.1.0
+mostrano una chiamata normale.
+
 ### Ricevere
 
 La radio suona quando chi chiama rilascia il PTT, anche con il beep tasti spento, e mostra chi è per 10 secondi.

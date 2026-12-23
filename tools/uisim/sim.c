@@ -103,8 +103,11 @@ int main(int argc, char **argv)
 		UI_DrawMain(false); UI_DrawBar(50, 0); Save(N("tx"));
 		gRadioMode = RADIO_MODE_QUIET;
 		SELCALL_SetOwn("101", 3);
-		for (const char *p = "101*102"; *p; p++) SELCALL_Feed(*p, 1000);
+		for (const char *p = "101*102*3"; *p; p++) SELCALL_Feed(*p, 1000);
+		gTimeSinceBoot = 121000;
 		UI_DrawMain(false); extern void SELCALL_ShowList(void); SELCALL_ShowList(); Save(N("call"));
+		memcpy(gDTMF_Input.String, "102*5---------", 14); gDTMF_Input.Length = 5;
+		UI_DrawMain(false); UI_DrawDialog(); UI_DrawDTMF(); Save(N("dial"));
 		UI_DrawMain(false); UI_DrawDialogText(DIALOG_VOX, true); Save(N("dialog"));
 		UI_DrawMain(false); Menu(N("menu"), 4);
 		gScreenMode = SCREEN_SETTING; MENU_DrawSetting(); Save(N("setting")); gScreenMode = SCREEN_MAIN;

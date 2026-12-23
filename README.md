@@ -24,6 +24,7 @@ selective calling with a phonebook, and a cleaner screen.
 ## What this version adds
 
 - **Selective calling**: dial a 3-digit code and only that radio rings. `000` rings all of them.
+- **Numbered statuses**: dial `102*5` and radio 102 shows "Running late". Nine texts, sent as plain DTMF.
 - **Phonebook and call list**: the screen shows who called and how long ago, for the last 8 calls.
 - **New look**: sans-serif font, readable small text, clearer colors, highlighted menu row, and the frequency
   you are not using is dimmed.
@@ -80,7 +81,8 @@ make
 ```
 
 The result is `firmware.bin`. For Italian, first run `git checkout italian`. Run `make clean` whenever you change
-options. Your own phonebook goes in [helper/selcall_names.h](helper/selcall_names.h).
+options. Your own phonebook goes in [helper/selcall_names.h](helper/selcall_names.h), your status
+texts in [helper/selcall_status.h](helper/selcall_status.h).
 
 | Option | Default | Effect |
 |---|---|---|
