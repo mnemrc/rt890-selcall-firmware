@@ -99,6 +99,7 @@ a plain call.
 ### Receive
 
 The radio rings when the caller releases PTT, even with the key beep off, and shows the caller for 10 seconds.
+The caller's code then stays in green in the top bar, in the place of the VOX icon, until you open **Call List** or transmit.
 **Call List** shows the last 8 calls: press it again to go further back. The list is cleared at power off.
 
 There is no confirmation: if a digit is lost, the call is lost. If the first digit goes missing, raise **DTMF Delay**.

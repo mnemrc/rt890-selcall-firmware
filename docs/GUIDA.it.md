@@ -103,6 +103,7 @@ mostrano una chiamata normale.
 ### Ricevere
 
 La radio suona quando chi chiama rilascia il PTT, anche con il beep tasti spento, e mostra chi è per 10 secondi.
+Poi il codice resta in verde nella barra in alto, al posto dell'icona VOX, finché non apri **Chiamate** o trasmetti.
 **Chiamate** mostra le ultime 8: premi ancora per andare indietro. La lista si azzera allo spegnimento.
 
 Non c'è conferma: se si perde una cifra, si perde la chiamata. Se manca la prima cifra, alza **Ritardo DTMF**.

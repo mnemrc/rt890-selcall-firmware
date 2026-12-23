@@ -13,6 +13,7 @@
 #include "misc.h"
 #include "radio/settings.h"
 #include "radio/scheduler.h"
+#include "task/selcall.h"
 #include "ui/dialog.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
@@ -105,7 +106,8 @@ int main(int argc, char **argv)
 		SELCALL_SetOwn("101", 3);
 		for (const char *p = "101*102*3"; *p; p++) SELCALL_Feed(*p, 1000);
 		gTimeSinceBoot = 121000;
-		UI_DrawMain(false); extern void SELCALL_ShowList(void); SELCALL_ShowList(); Save(N("call"));
+		UI_DrawMain(false); gSelCallPending = true; Task_SelCall(); Save(N("call"));
+		UI_DrawMain(false); Save(N("missed")); SELCALL_ShowList();
 		memcpy(gDTMF_Input.String, "102*5---------", 14); gDTMF_Input.Length = 5;
 		UI_DrawMain(false); UI_DrawDialog(); UI_DrawDTMF(); Save(N("dial"));
 		UI_DrawMain(false); UI_DrawDialogText(DIALOG_VOX, true); Save(N("dialog"));

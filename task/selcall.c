@@ -6,6 +6,7 @@
 #include "helper/selcall.h"
 #include "misc.h"
 #include "radio/scheduler.h"
+#include "radio/settings.h"
 #include "task/selcall.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
@@ -13,6 +14,26 @@
 bool gSelCallPending;
 
 static uint8_t ListIndex;
+static bool bMissed;
+
+void SELCALL_DrawStatus(void)
+{
+	UI_DrawStatusIcon(80, ICON_VOX, gSettings.Vox && !bMissed, COLOR_FOREGROUND);
+	if (bMissed) {
+		gColorForeground = COLOR_GREEN;
+		UI_DrawSmallString(82, 86, SELCALL_Get(0)->From, SELCALL_CODE_LEN);
+	}
+}
+
+void SELCALL_ClearMissed(void)
+{
+	if (bMissed) {
+		bMissed = false;
+		if (gScreenMode == SCREEN_MAIN) {
+			SELCALL_DrawStatus();
+		}
+	}
+}
 
 static void Show(uint8_t Index)
 {
@@ -50,6 +71,8 @@ void Task_SelCall(void)
 	}
 	gSelCallPending = false;
 	SCREEN_TurnOn();
+	bMissed = true;
+	SELCALL_DrawStatus();
 	ListIndex = 0;
 	Show(0);
 	// Not BEEP_Play(): the alert must sound with the key beep off too.
@@ -65,6 +88,7 @@ void Task_SelCall(void)
 // Each press while the dialog is up goes one call back.
 void SELCALL_ShowList(void)
 {
+	SELCALL_ClearMissed();
 	if (VOX_Timer == 0 || !gRedrawScreen || ++ListIndex >= SELCALL_Count()) {
 		ListIndex = 0;
 	}
