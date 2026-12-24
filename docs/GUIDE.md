@@ -105,9 +105,10 @@ everyone, without PTT. Any other key cancels. To type a channel number
 there, press **0** first, then the three digits. If the channel is busy nothing is sent and you hear a low beep. The key lock
 prevents sending by accident.
 
-In this build the top bar shows the radio's own code in the corner and then the last status sent, in the place of the roger beep and
-dual watch icons. Before the first one, a green **STAT** marks the channels where the keys send statuses. On other channels the last
-status is grey.
+In this build the screen changes on those channels only. The top bar shows the radio's own code, the last status sent (a green **STAT**
+before the first one) and the code of a missed call, in the place of the roger beep, dual watch, VOX and voltage. With a single
+frequency on screen, the free half lists the last two radios heard: name, last status and how long ago. It only knows radios that
+called or sent a status since power on: a radio that is on but silent is not listed.
 
 ### Receive
 

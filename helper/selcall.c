@@ -54,6 +54,17 @@ const char *SELCALL_Own(void)
 	return Own;
 }
 
+bool SELCALL_IsRepeat(uint8_t Index)
+{
+	for (uint8_t i = 0; i < Index; i++) {
+		if (Same(History[i].From, History[Index].From)) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
 static void Store(const char *pFrom, bool bAll, uint32_t Now)
 {
 	uint8_t i;
@@ -61,9 +72,16 @@ static void Store(const char *pFrom, bool bAll, uint32_t Now)
 	if (Count == 0 || !Same(History[0].From, pFrom) || History[0].All != bAll
 			|| Now - History[0].Time > SELCALL_REPEAT_MS) {
 		if (Count < SELCALL_HISTORY) {
-			Count++;
+			i = Count++;
+		} else {
+			/* Full: drop the oldest repeat, so that every radio stays in the list */
+			for (i = Count - 1; i > 0 && !SELCALL_IsRepeat(i); i--) {
+			}
+			if (i == 0) {
+				i = Count - 1;
+			}
 		}
-		for (i = Count - 1; i > 0; i--) {
+		for (; i > 0; i--) {
 			History[i] = History[i - 1];
 		}
 	}
