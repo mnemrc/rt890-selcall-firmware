@@ -413,8 +413,21 @@ void RADIO_Sleep(void)
 
 static void PlayRogerBeep(uint8_t Mode)
 {
+#ifdef ENABLE_SELCALL_ROGER
+	uint16_t Tones[SELCALL_ROGER_LEN];
+#endif
+
 	BEEP_Enable();
 
+#ifdef ENABLE_SELCALL_ROGER
+	if (Mode == 1 && SELCALL_Roger(Tones)) {
+		SPEAKER_TurnOn(SPEAKER_OWNER_SYSTEM);
+		for (uint8_t i = 0; i < SELCALL_ROGER_LEN; i++) {
+			BK4819_SetToneFrequency(false, Tones[i]);
+			DELAY_WaitMS(70);
+		}
+	} else
+#endif
 	if (Mode == 1) {
 		BK4819_SetToneFrequency(false, 1000);
 		SPEAKER_TurnOn(SPEAKER_OWNER_SYSTEM);
