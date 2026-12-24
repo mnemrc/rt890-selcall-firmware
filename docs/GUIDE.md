@@ -113,6 +113,12 @@ The caller's code then stays in green in the top bar, in the place of the VOX ic
 There is no confirmation: if a digit is lost, the call is lost. If the first digit goes missing, raise **DTMF Delay**.
 Other radios can call too, by sending `101*102` or `101*102*5` as plain DTMF.
 
+### Your own roger melody
+
+Not in the released files: build with `make ENABLE_SELCALL_ROGER=1`. **Roger Beep** 1 then plays nine quick tones made from the radio's
+own code, so you can hear who has just talked. The tones sit halfway between the ZVEI ones, to keep real selective calling
+decoders from reacting.
+
 ## Finding a frequency or a tone
 
 Open the **frequency detector** and transmit close by. **#** switches between VHF and UHF.
