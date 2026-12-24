@@ -1,5 +1,6 @@
 /* DTMF selective calling: hardware independent logic.
- * Frame: DDD*MMM (called*caller), or DDD*MMM*S with a status 1-9, or DDD*MMM#S with one of the second list. DDD = 000 calls everyone. */
+ * Frame: DDD*MMM (called*caller), or DDD*MMM*S with a status 1-9, or DDD*MMM#S with one of the second list. DDD = 000 calls everyone.
+ * DDD#MMM*S and DDD#MMM#S: MMM confirms to DDD that it received that status. */
 #ifndef SELCALL_H
 #define SELCALL_H
 
@@ -33,6 +34,8 @@ const char *SELCALL_Own(void);
 bool SELCALL_Feed(char Digit, uint32_t Now);
 /* Turns DDD into DDD*MMM and DDD*S into DDD*MMM*S, leaves the rest alone. Returns the new length. */
 uint8_t SELCALL_BuildCall(char *pInput, uint8_t Length, uint8_t Size);
+/* The radio that confirmed this status of ours, SELCALL_CODE_LEN digits. 0 if there is none; reading it clears it. */
+const char *SELCALL_TakeAck(char Status);
 uint8_t SELCALL_Count(void);
 /* 0 = the latest */
 const SelCall_Entry_t *SELCALL_Get(uint8_t Index);

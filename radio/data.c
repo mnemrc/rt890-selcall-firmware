@@ -137,6 +137,9 @@ bool DATA_ReceiverCheck(void)
 #ifdef ENABLE_SELCALL
 		if (gSettings.DtmfState == DTMF_STATE_NORMAL && SELCALL_Feed(gDTMF_String[gDTMF_WriteIndex - 1], gTimeSinceBoot)) {
 			gSelCallPending = true;
+#ifdef ENABLE_SELCALL_ACK
+			SELCALL_NoteCall();
+#endif
 		}
 #endif
 

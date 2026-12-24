@@ -127,8 +127,32 @@ The radio rings when the caller releases PTT, even with the key beep off, and sh
 The caller's code then stays in green in the top bar, in the place of the VOX icon, until you open **Call List** or transmit.
 **Call List** shows the last 8 calls: press it again to go further back. The list is cleared at power off.
 
-There is no confirmation: if a digit is lost, the call is lost. If the first digit goes missing, raise **DTMF Delay**.
+Unless [confirmations](#confirmations) are built in, a lost digit means a lost call and nobody knows. If the first digit goes missing, raise **DTMF Delay**.
 Other radios can call too, by sending `101*102` or `101*102*5` as plain DTMF.
+
+### Confirmations
+
+Not in the released files: build with `make SELCALL_STATUS_CHANNELS=6 ENABLE_SELCALL_ACK=1 ENABLE_SPECTRUM_PRESETS=0 ENABLE_FM_RADIO=0`.
+
+A radio that receives a status on a status channel confirms it. The sender sees **Received by:** with up to four names,
+and the status in the top bar turns green. If nobody confirms within a few seconds of free channel, it shows **No answer**.
+
+- **The radio transmits by itself**, for about two seconds, with the microphone off, even with the keys locked. The transmit lock prevents it.
+- It means that the radio got the status, not that somebody read it.
+- The radios answer in phonebook order and wait while the channel is busy. Two radios that cannot hear each other may answer
+  together, and both confirmations can be lost.
+- Every radio needs its own phonebook entry, and the same phonebook.
+- Calls without a status, statuses heard on other channels and radios left in the menu do not confirm.
+
+Other radios can confirm status 5 of radio 101 by sending `101#102*5`, or `101#102#5` for the second list.
+
+### Alarm status
+
+Not in the released files: build with `make SELCALL_ALARM_STATUS=8` to use status 8, "Need help", or another number.
+
+On the radios that receive it, a siren sounds until any key is pressed, even with the keys locked. That key does nothing
+else. PTT stops it too, and transmits. The siren is silent while somebody talks, and the caller's name is red. It starts on the main
+screen: a radio left in the menu sounds it on leaving the menu.
 
 ### Your own roger melody
 
@@ -142,6 +166,10 @@ Open the **frequency detector** and transmit close by. **#** switches between VH
 
 To find the tone used on the current channel, press **\*** in the detector. The CTCSS or DCS code appears while somebody
 transmits. You do not need it to listen: with no RX tone set you hear everything.
+
+Built with `make ENABLE_HEARD_TONE=1`, the radio also looks for the tone during normal reception. On FM channels with no RX tone, after
+about a second of signal, the code appears in green in the place of `OFF` and stays there until another one is heard. It is only
+shown: to transmit with it, set it in the menu. The same DCS code can have two names, such as `D023N` and `D047I`: the `N` one is shown.
 
 ## Spectrum
 

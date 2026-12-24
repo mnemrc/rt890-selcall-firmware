@@ -103,6 +103,12 @@ static void CheckRSSI(void)
 		gVoxRssiUpdateTimer = 100;
 #endif
 
+#ifdef ENABLE_HEARD_TONE
+		if (gVfoInfo[gCurrentVfo].CodeType == CODE_TYPE_OFF && gMainVfo->gModulationType == 0 && !gMonitorMode
+				&& CSS_ReadTone(gMainVfo->RX.Frequency)) {
+			UI_DrawCss(CODE_TYPE_OFF, 0, gMainVfo->Encrypt, gMainVfo->bMuteEnabled, gCurrentVfo);
+		}
+#endif
 		RSSI = BK4819_GetRSSI();
 
 		//Valid range is 72 - 330

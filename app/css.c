@@ -192,3 +192,72 @@ uint16_t DCS_GetOption(uint8_t Index)
 	return Option;
 }
 
+uint16_t CSS_FindDcs(uint32_t Golay)
+{
+	for (uint8_t i = 0; i < 23; i++) {
+		for (uint8_t j = 0; j < sizeof(DCS_Options) / sizeof(DCS_Options[0]); j++) {
+			if (CSS_CalculateGolay(DCS_GetOption(j) + 0x800) == Golay) {
+				return DCS_GetOption(j);
+			}
+		}
+		Golay = ((Golay << 1) | (Golay >> 22)) & 0x7FFFFFU;
+	}
+
+	return 0;
+}
+
+#ifdef ENABLE_HEARD_TONE
+uint8_t gHeardType = CODE_TYPE_OFF;
+uint16_t gHeardCode;
+uint32_t gHeardFrequency;
+
+static uint16_t MeasureTone(uint8_t *pType)
+{
+	const uint16_t High = BK4819_ReadRegister(0x69);
+	uint16_t Tone;
+
+	*pType = CODE_TYPE_DCS_N;
+	if (!(High & 0xC000U)) {
+		const uint32_t Golay = ((uint32_t)(High & 0xFFFU) << 12) | (BK4819_ReadRegister(0x6A) & 0xFFFU);
+
+		Tone = CSS_FindDcs(Golay & 0x7FFFFFU);
+		if (Tone) {
+			return Tone;
+		}
+	}
+	*pType = CODE_TYPE_CTCSS;
+	Tone = BK4819_ReadRegister(0x68);
+	if (!(Tone & 0x8000U)) {
+		Tone = ((Tone & 0x1FFFU) * 200U) / 413U + 1U;
+		for (uint8_t i = 0; i < sizeof(CTCSS_Options) / sizeof(CTCSS_Options[0]); i++) {
+			const int16_t Error = Tone - CTCSS_Options[i];
+
+			if (Error >= -7 && Error <= 7) {	// 0.7 Hz: less than half the distance between two tones
+				return CTCSS_Options[i];
+			}
+		}
+	}
+
+	return 0;
+}
+
+bool CSS_ReadTone(uint32_t Frequency)
+{
+	static uint16_t LastCode;
+	static uint32_t LastFrequency;
+	uint8_t Type;
+	const uint16_t Code = MeasureTone(&Type);
+	const bool bAgain = Code && Code == LastCode && Frequency == LastFrequency;
+
+	LastCode = Code;
+	LastFrequency = Frequency;
+	if (!bAgain || (gHeardCode == Code && gHeardType == Type && gHeardFrequency == Frequency)) {
+		return false;
+	}
+	gHeardCode = Code;
+	gHeardType = Type;
+	gHeardFrequency = Frequency;
+
+	return true;
+}
+#endif

@@ -16,6 +16,17 @@ uint8_t SELCALL_CountUsers(void);
 uint8_t SELCALL_GetUser(void);
 void SELCALL_SetUser(uint8_t Index);
 void SELCALL_DrawUser(uint8_t Index);
+#if SELCALL_ALARM_STATUS || defined(ENABLE_SELCALL_ACK)
+#define SELCALL_KEEP_CALL
+// Any key, before anything else: true if it stopped the alarm and must do nothing more.
+bool SELCALL_KeyPressed(void);
+#else
+#define SELCALL_KeyPressed()	false
+#endif
+#ifdef ENABLE_SELCALL_ACK
+// A call was just decoded: remembers the channel, the only one where it may be confirmed
+void SELCALL_NoteCall(void);
+#endif
 #if SELCALL_STATUS_CHANNELS
 // Call with the complete frame in gDTMF_Input: keeps its status for the top bar
 void SELCALL_NoteSent(void);

@@ -29,6 +29,7 @@
 #include "task/alarm.h"
 #include "task/cursor.h"
 #include "task/ptt.h"
+#include "task/selcall.h"
 #include "task/vox.h"
 #include "ui/helper.h"
 #include "ui/main.h"
@@ -51,6 +52,7 @@ void Task_CheckPTT(void)
 			if (gPttCounter++ < (gRadioMode == RADIO_MODE_RX ? 10 : 100)) {
 				return;
 			}
+			(void)SELCALL_KeyPressed();
 			if (gFlashlightMode) {
 				FLASHLIGHT_Toggle();
 				gPttCounter = 0;

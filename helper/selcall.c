@@ -8,6 +8,11 @@ static uint8_t StatusStep;	/* after a call: 1 = '*' or '#' may follow, then that
 static uint32_t LastDigit;
 static SelCall_Entry_t History[SELCALL_HISTORY];
 static uint8_t Count;
+#ifdef ENABLE_SELCALL_ACK
+static bool bAck;	/* the last frame was a confirmation: its status is not a call's */
+static char AckFrom[SELCALL_CODE_LEN];
+static char AckStatus;
+#endif
 
 static bool IsDigits(const char *p)
 {
@@ -111,6 +116,11 @@ bool SELCALL_Feed(char Digit, uint32_t Now)
 		StatusStep = Digit;
 	} else {
 		if (StatusStep > 1 && SELCALL_StatusCode(StatusStep, Digit)) {
+#ifdef ENABLE_SELCALL_ACK
+			if (bAck) {
+				AckStatus = SELCALL_StatusCode(StatusStep, Digit);
+			} else
+#endif
 			History[0].Status = SELCALL_StatusCode(StatusStep, Digit);
 		}
 		StatusStep = 0;
@@ -124,7 +134,22 @@ bool SELCALL_Feed(char Digit, uint32_t Now)
 	}
 	Frame[FrameLen++] = Digit;
 
-	if (FrameLen < SELCALL_FRAME_LEN || Frame[SELCALL_CODE_LEN] != '*' || !IsDigits(pFrom)) {
+	if (FrameLen < SELCALL_FRAME_LEN || !IsDigits(pFrom)) {
+		return false;
+	}
+#ifdef ENABLE_SELCALL_ACK
+	bAck = Frame[SELCALL_CODE_LEN] == '#' && Same(Frame, Own) && !Same(pFrom, Own);
+	if (bAck) {
+		for (uint8_t i = 0; i < SELCALL_CODE_LEN; i++) {
+			AckFrom[i] = pFrom[i];
+		}
+		AckStatus = 0;
+		FrameLen = 0;
+		StatusStep = 1;
+		return false;
+	}
+#endif
+	if (Frame[SELCALL_CODE_LEN] != '*') {
 		return false;
 	}
 	bAll = IsAll(Frame);
@@ -156,6 +181,18 @@ uint8_t SELCALL_BuildCall(char *pInput, uint8_t Length, uint8_t Size)
 
 	return bStatus ? SELCALL_CALL_LEN : SELCALL_FRAME_LEN;
 }
+
+#ifdef ENABLE_SELCALL_ACK
+const char *SELCALL_TakeAck(char Status)
+{
+	if (!Status || AckStatus != Status) {
+		return 0;
+	}
+	AckStatus = 0;
+
+	return AckFrom;
+}
+#endif
 
 uint8_t SELCALL_Count(void)
 {

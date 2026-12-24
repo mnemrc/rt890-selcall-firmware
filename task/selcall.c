@@ -1,13 +1,19 @@
 #include "app/radio.h"
+#ifdef ENABLE_FM_RADIO
+#include "app/fm.h"
+#endif
 #include "driver/beep.h"
 #include "driver/delay.h"
 #include "driver/speaker.h"
 #include "helper/dtmf.h"
 #include "helper/helper.h"
+#include "helper/inputbox.h"
 #include "helper/selcall.h"
 #include "misc.h"
 #include "radio/scheduler.h"
 #include "radio/settings.h"
+#include "task/idle.h"
+#include "task/screen.h"
 #include "task/selcall.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
@@ -20,6 +26,57 @@ char gSelCallStatus;
 
 static uint8_t ListIndex;
 static bool bMissed;
+
+#ifdef SELCALL_KEEP_CALL
+static bool bShow;	// the last call returns on screen if other traffic closed the dialog, until a key
+static uint32_t RingTime;
+#endif
+
+#if SELCALL_ALARM_STATUS
+static bool bAlarm;
+
+static bool IsAlarm(char Status)
+{
+	return Status == '0' + SELCALL_ALARM_STATUS || Status == 'A' - 1 + SELCALL_ALARM_STATUS;
+}
+
+// 0 = silent
+static void SetSiren(uint16_t Frequency)
+{
+	static uint16_t Current;
+
+	if (Frequency == Current) {
+		return;
+	}
+	if (!Frequency) {
+		BEEP_Disable();
+	} else {
+		if (!Current) {
+			SCREEN_TurnOn();
+			RADIO_DisableSaveMode();
+			BEEP_Enable();
+			SPEAKER_TurnOn(SPEAKER_OWNER_SYSTEM);
+		}
+		BEEP_SetFrequency(Frequency);
+	}
+	Current = Frequency;
+}
+#endif
+
+#ifdef ENABLE_SELCALL_ACK
+#define ACK_START	1000	// free channel before the first answer: the others are ringing
+#define ACK_SLOT	500	// per phonebook entry: long enough to hear that someone else has started
+#define ACK_MAX_AGE	60000
+#define ACK_NAMES	4
+
+static char AckCall[SELCALL_CODE_LEN + 1];	// who to answer, and the status
+static uint16_t AckChannel;	// where the last call was heard
+static uint16_t AckWait;	// ms of free channel left before answering, 0 = nothing to answer
+static uint16_t AnswerWait;	// the same before giving up on the answers to our own status
+static uint32_t LastFree;
+static char Answers[ACK_NAMES][SELCALL_CODE_LEN];
+static uint8_t AnswerCount;
+#endif
 
 #if SELCALL_STATUS_CHANNELS
 static char LastSent;	// last status sent, 0 = none
@@ -54,12 +111,25 @@ bool SELCALL_DrawListName(uint8_t X, uint8_t Y)
 	return true;
 }
 
+static void ForgetSent(void)
+{
+	LastSent = 0;
+#ifdef ENABLE_SELCALL_ACK
+	AnswerCount = 0;
+#endif
+}
+
 void SELCALL_NoteSent(void)
 {
 	const char *pFrame = gDTMF_Input.String;
 
 	if (gDTMF_Input.Length == SELCALL_CALL_LEN && pFrame[3] == '*' && SELCALL_StatusCode(pFrame[7], pFrame[8])) {
 		LastSent = SELCALL_StatusCode(pFrame[7], pFrame[8]);
+#ifdef ENABLE_SELCALL_ACK
+		SELCALL_TakeAck(LastSent);	// a late one, for the previous time
+		AnswerCount = 0;
+		AnswerWait = SELCALL_OnStatusChannel() ? ACK_START * 2 + ACK_SLOT * (SELCALL_CountUsers() + 1) : 0;
+#endif
 		SELCALL_DrawStatus();
 	}
 }
@@ -163,6 +233,11 @@ void SELCALL_DrawStatus(void)
 		X = 120;
 		DISPLAY_DrawRectangle0(72, 85, 66, 10, gColorBackground);
 		gColorForeground = LastSent ? COLOR_FOREGROUND : COLOR_GREEN;
+#ifdef ENABLE_SELCALL_ACK
+		if (AnswerCount) {
+			gColorForeground = COLOR_GREEN;
+		}
+#endif
 		DrawUpper(72, 86, LastSent ? SELCALL_Status(LastSent) : ListName(), 11);
 		if (gSettings.RepeaterMode && !bMissed) {
 			UI_DrawStatusIcon(123, gSettings.RepeaterMode == 1 ? ICON_TR : ICON_RR, true, COLOR_FOREGROUND);
@@ -187,6 +262,14 @@ void SELCALL_ClearMissed(void)
 	}
 }
 
+// Like UI_DrawDialog(), one line taller
+static void DrawTallDialog(void)
+{
+	DISPLAY_Fill(4, 156, 19, 77, COLOR_BACKGROUND);
+	UI_DrawFrame(4, 156, 19, 77, 2, COLOR_BLUE);
+	gColorForeground = COLOR_FOREGROUND;
+}
+
 static void Show(uint8_t Index)
 {
 	char Line[SELCALL_LINE_LEN];
@@ -198,10 +281,7 @@ static void Show(uint8_t Index)
 #if SELCALL_STATUS_CHANNELS
 	gSelCallStatus = 0;
 #endif
-	// Like UI_DrawDialog(), one line taller
-	DISPLAY_Fill(4, 156, 19, 77, COLOR_BACKGROUND);
-	UI_DrawFrame(4, 156, 19, 77, 2, COLOR_BLUE);
-	gColorForeground = COLOR_FOREGROUND;
+	DrawTallDialog();
 	if (SELCALL_Count() == 0) {
 		UI_DrawString(10, 48, "No calls", 8);
 	} else {
@@ -210,34 +290,262 @@ static void Show(uint8_t Index)
 		SELCALL_FormatAge(Line, Index, gTimeSinceBoot);
 		UI_DrawString(10, 38, Line, SELCALL_LINE_LEN);
 		UI_DrawString(124, 38, pEntry->From, SELCALL_CODE_LEN);
+#if SELCALL_ALARM_STATUS
+		gColorForeground = IsAlarm(pEntry->Status) ? COLOR_RED : COLOR_GREEN;
+#else
 		gColorForeground = COLOR_GREEN;
+#endif
 		UI_DrawString(10 + Length * 8, 70, pName ? pName : pEntry->From, pName ? SELCALL_NAME_LEN : SELCALL_CODE_LEN);
 	}
 	gRedrawScreen = true;
 	VOX_Timer = 10000;
 }
 
-// Rings once the caller has released the PTT, so the voice is never covered.
-void Task_SelCall(void)
+// Not BEEP_Play(): these must sound with the key beep off too.
+static void Ring(uint16_t First, uint16_t Second, uint8_t Count)
 {
-	if (!gSelCallPending || gRadioMode != RADIO_MODE_QUIET || gScreenMode != SCREEN_MAIN
-			|| gDTMF_InputMode || gFrequencyDetectMode || gFlashlightMode || gReceptionMode) {
-		return;
-	}
-	gSelCallPending = false;
-	SCREEN_TurnOn();
-	bMissed = true;
-	SELCALL_DrawStatus();
-	ListIndex = 0;
-	Show(0);
-	// Not BEEP_Play(): the alert must sound with the key beep off too.
 	BEEP_Enable();
 	SPEAKER_TurnOn(SPEAKER_OWNER_SYSTEM);
-	for (uint8_t i = 0; i < 6; i++) {
-		BEEP_SetFrequency((i & 1) ? 1400 : 1000);
+	for (uint8_t i = 0; i < Count; i++) {
+		BEEP_SetFrequency((i & 1) ? Second : First);
 		DELAY_WaitMS(120);
 	}
 	BEEP_Disable();
+}
+
+#ifdef SELCALL_KEEP_CALL
+bool SELCALL_KeyPressed(void)
+{
+	bShow = false;
+#if SELCALL_ALARM_STATUS
+	if (bAlarm) {
+		bAlarm = false;
+		SetSiren(0);
+		return true;
+	}
+#endif
+
+	return false;
+}
+#endif
+
+#if SELCALL_STATUS_CHANNELS
+// Sends gDTMF_Input. False if the radio cannot transmit here.
+static bool Transmit(bool bUseMic)
+{
+	gDTMF_InputMode = true;
+	RADIO_StartTX(bUseMic);
+	if (gRadioMode != RADIO_MODE_TX) {	// TX lock, or no TX on this band
+		DTMF_ResetString();
+		gDTMF_InputMode = false;
+		return false;
+	}
+	RADIO_EndTX();
+
+	return true;
+}
+#endif
+
+#ifdef ENABLE_SELCALL_ACK
+static bool IsSelected(void)
+{
+	return gCurrentVfo == gSettings.CurrentVfo && SELCALL_OnStatusChannel() && !gScannerMode && !gEnableLocalAlarm
+		&& gSettings.DtmfState == DTMF_STATE_NORMAL
+#ifdef ENABLE_FM_RADIO
+		&& gFM_Mode == FM_MODE_OFF
+#endif
+		;
+}
+
+void SELCALL_NoteCall(void)
+{
+	AckChannel = IsSelected() ? gSettings.VfoChNo[gSettings.CurrentVfo] : 0xFFFF;
+}
+
+static bool IsAckChannel(void)
+{
+	return IsSelected() && gSettings.VfoChNo[gSettings.CurrentVfo] == AckChannel;
+}
+
+// Only statuses heard on a status channel of the selected VFO are confirmed.
+static void PrepareAck(void)
+{
+	const SelCall_Entry_t *pEntry = SELCALL_Get(0);
+	const uint8_t Slot = SELCALL_Name(SELCALL_Own()) ? SELCALL_GetUser() : SELCALL_CountUsers();
+
+	AckWait = 0;
+	if (pEntry->Status && IsAckChannel()) {
+		for (uint8_t i = 0; i < SELCALL_CODE_LEN; i++) {
+			AckCall[i] = pEntry->From[i];
+		}
+		AckCall[SELCALL_CODE_LEN] = pEntry->Status;
+		AckWait = ACK_START + ACK_SLOT * Slot;
+	}
+}
+
+// The user did not press anything: microphone off, no roger, and the call stays as it was.
+static void SendAck(void)
+{
+	const char Status = AckCall[SELCALL_CODE_LEN];
+	const bool bSecond = Status >= 'A';
+	const uint8_t Roger = gSettings.RogerBeep;
+	const uint8_t Mode = gDTMF_Settings.Mode;
+	const bool bWasMissed = bMissed;
+	const bool bWasShown = bShow;
+#if SELCALL_ALARM_STATUS
+	const bool bWasAlarm = bAlarm;
+#endif
+
+	if (!IsAckChannel() || gPttLock
+			|| gTimeSinceBoot - SELCALL_Get(0)->Time > ACK_MAX_AGE) {
+		return;
+	}
+	DTMF_ResetString();
+	for (uint8_t i = 0; i < SELCALL_CODE_LEN; i++) {
+		gDTMF_Input.String[i] = AckCall[i];
+		gDTMF_Input.String[SELCALL_CODE_LEN + 1 + i] = SELCALL_Own()[i];
+	}
+	gDTMF_Input.String[SELCALL_CODE_LEN] = '#';
+	gDTMF_Input.String[SELCALL_FRAME_LEN] = bSecond ? '#' : '*';
+	gDTMF_Input.String[SELCALL_FRAME_LEN + 1] = bSecond ? Status - 'A' + '1' : Status;
+	gDTMF_Input.Length = SELCALL_CALL_LEN;
+	gSettings.RogerBeep = 0;
+	gDTMF_Settings.Mode = DTMF_MODE_OFF;
+	Transmit(false);
+	gSettings.RogerBeep = Roger;
+	gDTMF_Settings.Mode = Mode;
+	bShow = bWasShown;
+#if SELCALL_ALARM_STATUS
+	bAlarm = bWasAlarm;
+#endif
+	bMissed = bWasMissed;
+	SELCALL_DrawStatus();
+}
+
+static void DrawStatusDialog(const char *pTitle, uint8_t Length, const char *pStatus);
+
+static void AddAnswer(const char *pCode)
+{
+	if (AnswerCount == ACK_NAMES) {
+		return;
+	}
+	for (uint8_t i = 0; i < SELCALL_CODE_LEN; i++) {
+		Answers[AnswerCount][i] = pCode[i];
+	}
+	AnswerCount++;
+	gSelCallStatus = 0;
+	DrawTallDialog();
+	UI_DrawString(10, 70, "Received by:", 12);
+	gColorForeground = COLOR_GREEN;
+	for (uint8_t i = 0; i < AnswerCount; i++) {
+		const char *pName = SELCALL_Name(Answers[i]);
+
+		UI_DrawString((i & 1) ? 82 : 10, i < 2 ? 54 : 38, pName ? pName : Answers[i], pName ? SELCALL_NAME_LEN : SELCALL_CODE_LEN);
+	}
+	SELCALL_DrawStatus();
+	gRedrawScreen = true;
+	VOX_Timer = 5000;
+	Ring(1400, 1400, 1);
+}
+
+static bool Elapsed(uint16_t *pWait, uint32_t Time)
+{
+	if (!*pWait) {
+		return false;
+	}
+	*pWait = Time < *pWait ? *pWait - Time : 0;
+
+	return !*pWait;
+}
+
+// Runs only while the channel is free. The radios answer in phonebook order: whoever hears another one start waits for it to finish.
+static void CheckAcks(void)
+{
+	const uint32_t Time = gTimeSinceBoot - LastFree;
+	const char *pCode = SELCALL_TakeAck(LastSent);
+
+	LastFree = gTimeSinceBoot;
+	if (pCode) {
+		AddAnswer(pCode);
+	} else if (Elapsed(&AnswerWait, Time) && !AnswerCount && LastSent) {
+		DrawStatusDialog("No answer:", 10, SELCALL_Status(LastSent));
+		VOX_Timer = 5000;
+		Ring(440, 440, 3);
+	}
+	// Not while the user is typing or about to confirm a status
+	if (!gInputBoxWriteIndex && !gSelCallStatus && Elapsed(&AckWait, Time)) {
+		SendAck();
+		LastFree = gTimeSinceBoot;
+	}
+	if (AckWait || AnswerWait) {
+		gSaveModeTimer = 300;	// awake and on this VFO
+	}
+}
+#endif
+
+// Rings once the caller has released the PTT, so the voice is never covered.
+void Task_SelCall(void)
+{
+	if (gRadioMode != RADIO_MODE_QUIET || gScreenMode != SCREEN_MAIN
+			|| gDTMF_InputMode || gFrequencyDetectMode || gFlashlightMode || gReceptionMode) {
+#if SELCALL_ALARM_STATUS
+		SetSiren(0);
+#endif
+#ifdef ENABLE_SELCALL_ACK
+		LastFree = gTimeSinceBoot;
+#endif
+		return;
+	}
+	if (gSelCallPending) {
+		gSelCallPending = false;
+		SCREEN_TurnOn();
+		bMissed = true;
+		SELCALL_DrawStatus();
+		ListIndex = 0;
+		Show(0);
+#ifdef SELCALL_KEEP_CALL
+		bShow = true;
+		RingTime = gTimeSinceBoot;
+#endif
+#ifdef ENABLE_SELCALL_ACK
+		PrepareAck();
+#endif
+#if SELCALL_ALARM_STATUS
+		if (IsAlarm(SELCALL_Get(0)->Status) && gSettings.DtmfState == DTMF_STATE_NORMAL) {
+			bAlarm = true;
+		}
+		if (!bAlarm)
+#endif
+		Ring(1000, 1400, 6);
+	}
+#ifdef ENABLE_SELCALL_ACK
+	CheckAcks();
+#endif
+#if SELCALL_ALARM_STATUS
+	if (bAlarm) {
+		const uint16_t Phase = (gTimeSinceBoot - RingTime) % 1500;
+
+		gSaveModeTimer = 300;	// awake and on this VFO
+		SetSiren(Phase >= 900 ? 0 : Phase / 150 & 1 ? 1500 : 900);
+		if (gSettings.DtmfState != DTMF_STATE_NORMAL) {	// stunned: no key could stop it
+			SELCALL_KeyPressed();
+		}
+	}
+#endif
+#ifdef SELCALL_KEEP_CALL
+#if SELCALL_ALARM_STATUS
+	// The dialog also keeps VOX off: the siren must not key it
+	if (bShow && !gRedrawScreen && (bAlarm || !gInputBoxWriteIndex)) {
+		bShow = bAlarm || gTimeSinceBoot - RingTime < 10000;
+#else
+	if (bShow && !gRedrawScreen && !gInputBoxWriteIndex) {
+		bShow = gTimeSinceBoot - RingTime < 10000;
+#endif
+		if (bShow) {
+			Show(0);
+		}
+	}
+#endif
 }
 
 // Each press while the dialog is up goes one call back.
@@ -259,6 +567,7 @@ bool SELCALL_OnStatusChannel(void)
 
 static void DrawStatusDialog(const char *pTitle, uint8_t Length, const char *pStatus)
 {
+	gSelCallStatus = 0;
 	UI_DrawDialog();
 	gColorForeground = COLOR_FOREGROUND;
 	UI_DrawString(10, 54, pTitle, Length);
@@ -274,7 +583,7 @@ void SELCALL_SwitchList(void)
 	}
 	gExtendedSettings.FirstStatusList ^= 1;
 	SETTINGS_SaveGlobals();
-	LastSent = 0;
+	ForgetSent();
 	SELCALL_DrawStatus();
 	DrawStatusDialog("Statuses:", 9, ListName());
 	VOX_Timer = 2000;
@@ -307,15 +616,13 @@ void SELCALL_SendStatus(char Digit, bool bConfirmed)
 	gDTMF_Input.String[SELCALL_CODE_LEN] = Separator;
 	gDTMF_Input.String[SELCALL_CODE_LEN + 1] = Digit;
 	gDTMF_Input.Length = SELCALL_CODE_LEN + 2;
-	gDTMF_InputMode = true;
-	RADIO_StartTX(true);
-	if (gRadioMode != RADIO_MODE_TX) {	// TX lock, or no TX on this band
-		DTMF_ResetString();
-		gDTMF_InputMode = false;
+	if (!Transmit(true)) {
 		BEEP_Play(440, 4, 80);
 		return;
 	}
-	RADIO_EndTX();
+#ifdef ENABLE_SELCALL_ACK
+	LastFree = gTimeSinceBoot;
+#endif
 	DrawStatusDialog("Sent to all:", 12, pStatus);
 	VOX_Timer = 3000;
 }
@@ -358,7 +665,7 @@ void SELCALL_SetUser(uint8_t Index)
 	SETTINGS_SaveOwnCode();
 	SELCALL_SetOwn(pContact->String, pContact->Length);
 #if SELCALL_STATUS_CHANNELS
-	LastSent = 0;
+	ForgetSent();
 #endif
 	SELCALL_DrawStatus();
 }

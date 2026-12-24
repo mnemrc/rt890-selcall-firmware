@@ -506,6 +506,14 @@ void UI_DrawCss(uint8_t CodeType, uint16_t Code, uint8_t Encrypt, bool bMute, ui
 		UI_DrawSmallString(124, Y, "ENC  ", 5);
 		return;
 	}
+#ifdef ENABLE_HEARD_TONE
+	if (CodeType == CODE_TYPE_OFF && gHeardFrequency == gVfoState[Vfo].RX.Frequency) {
+		// No tone set here, but the last signal had one
+		gColorForeground = COLOR_GREEN;
+		CodeType = gHeardType;
+		Code = gHeardCode;
+	}
+#endif
 	switch (CodeType) {
 	case 0:
 		Int2Ascii(Code, 4);

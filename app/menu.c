@@ -79,7 +79,9 @@ static const char Menu[][14] = {
 	"DTMF Select   ",
 	"DTMF Display  ",
 	"Personal ID   ",
+#ifdef ENABLE_FM_RADIO
 	"FM Standby    ",
+#endif
 #ifdef ENABLE_NOAA
 	"NOAA Monitor  ",
 #endif
