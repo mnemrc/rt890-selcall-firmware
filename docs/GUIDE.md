@@ -104,7 +104,7 @@ keeps it at power off. The others see the name of whoever holds the radio. Two r
 
 ### One-key statuses
 
-Not in the released files: build with `make SELCALL_STATUS_CHANNELS=6` to use channels 1 to 6, or another number.
+Not in the released files: build with `make SELCALL_STATUS_CHANNELS=6 ENABLE_SPECTRUM_PRESETS=0` to use channels 1 to 6, or another number.
 
 On those channels, a short press on **1** to **9** shows the status. Press the same key again within 5 seconds to transmit it to
 everyone, without PTT. Any other key cancels. To type a channel number
