@@ -1,6 +1,7 @@
 #include "app/radio.h"
 #ifdef ENABLE_FM_RADIO
 #include "app/fm.h"
+#include "driver/bk4819.h"
 #endif
 #include "driver/beep.h"
 #include "driver/delay.h"
@@ -88,6 +89,17 @@ static uint8_t AnswerCount;
 #if SELCALL_STATUS_CHANNELS
 static char LastSent;	// last status sent, 0 = none
 
+// Heard on the selected VFO since it was put on this frequency
+typedef struct {
+	uint32_t Frequency;
+	uint32_t Time;
+	uint16_t Count;
+	uint16_t Rssi;		// strongest
+	char Digits[11];	// last DTMF digits, [0] = 0 if there were none
+} Signals_t;
+
+static Signals_t Signals;
+
 // The setting is 3 on a blank flash
 static uint8_t CurrentList(void)
 {
@@ -156,39 +168,108 @@ static void DrawRow(uint8_t Y, const char *pLabel, const char *pText, const char
 	gColorForeground = COLOR_FOREGROUND;
 }
 
+void SELCALL_NoteSignal(void)
+{
+	const uint32_t Frequency = gVfoState[gCurrentVfo].RX.Frequency;
+
+	if (gCurrentVfo != gSettings.CurrentVfo) {
+		return;
+	}
+	if (Signals.Frequency != Frequency) {
+		Signals = (Signals_t){ .Frequency = Frequency };
+	}
+	Signals.Time = gTimeSinceBoot;
+	if (Signals.Count < 999) {
+		Signals.Count++;
+	}
+}
+
+// Right aligned in 3 characters
+static void PutNumber(char *pOut, uint16_t Number)
+{
+	for (int8_t i = 2; i >= 0 && (Number || i == 2); i--) {
+		pOut[i] = '0' + Number % 10;
+		Number /= 10;
+	}
+}
+
+// Of the selected VFO. Row 0: tone and age of the last signal. Row 1: its DTMF digits, else how many signals and the strongest.
+static void DrawSignals(uint8_t Row, uint8_t Y)
+{
+	const uint8_t Vfo = gSettings.CurrentVfo;
+	const bool bValid = Signals.Count && Signals.Frequency == gVfoState[Vfo].RX.Frequency;
+	char Text[] = "none       ";
+	char Time[] = "   ";
+
+	if (Row == 0) {
+		const char *pTone = UI_FormatCss(gVfoInfo[Vfo].CodeType, gVfoInfo[Vfo].Code, Vfo);
+
+		for (uint8_t i = 0; i < 5 && pTone[0] != 'O'; i++) {
+			Text[i] = pTone[i];
+		}
+		if (bValid) {
+			SELCALL_FormatTime(Time, gTimeSinceBoot - Signals.Time);
+		}
+		DrawRow(Y, "TONE    ", Text, Time);
+		return;
+	}
+	if (bValid && gRadioMode == RADIO_MODE_RX && gCurrentVfo == Vfo) {
+		const uint16_t Rssi = BK4819_GetRSSI();
+
+		if (Rssi > Signals.Rssi) {
+			Signals.Rssi = Rssi;
+		}
+		if (gDTMF_WriteIndex) {
+			const uint8_t First = gDTMF_WriteIndex > sizeof(Signals.Digits) ? gDTMF_WriteIndex - sizeof(Signals.Digits) : 0;
+
+			for (uint8_t i = 0; i < sizeof(Signals.Digits); i++) {
+				Signals.Digits[i] = First + i < gDTMF_WriteIndex ? gDTMF_String[First + i] : ' ';
+			}
+		}
+	}
+	if (bValid && Signals.Digits[0]) {
+		DrawRow(Y, "DTMF    ", Signals.Digits, Time);
+		return;
+	}
+	if (bValid) {
+		for (uint8_t i = 0; i < 11; i++) {
+			Text[i] = "    max-   "[i];
+		}
+		PutNumber(Text, Signals.Count);
+		PutNumber(Text + 8, Signals.Rssi < 354 ? 177 - Signals.Rssi / 2 : 0);
+	}
+	DrawRow(Y, "SIGNALS ", Text, Time);
+}
+
 void SELCALL_DrawPanel(uint8_t Y)
 {
 	uint8_t Index = 0;
 
-	if (!SELCALL_OnStatusChannel()) {
-		return;
-	}
 	for (uint8_t Row = 0; Row < 2; Row++) {
-		char Line[] = "              ";
+		char Line[SELCALL_LINE_LEN];
 		char Code[SELCALL_NAME_LEN];
-		const char *pName = Row ? Line : "RADIO   ";
-		const char *pStatus = Row ? Line : "none          ";
+		const SelCall_Entry_t *pEntry;
+		const char *pName;
+		const char *pStatus;
 
 		while (Index < SELCALL_Count() && SELCALL_IsRepeat(Index)) {
 			Index++;
 		}
-		if (Index < SELCALL_Count()) {
-			const SelCall_Entry_t *pEntry = SELCALL_Get(Index);
-
-			SELCALL_FormatAge(Line, Index++, gTimeSinceBoot);
-			pName = SELCALL_Name(pEntry->From);
-			if (!pName) {
-				for (uint8_t i = 0; i < SELCALL_NAME_LEN; i++) {
-					Code[i] = i < SELCALL_CODE_LEN ? pEntry->From[i] : ' ';
-				}
-				pName = Code;
-			}
-			pStatus = SELCALL_Status(pEntry->Status);
-			if (!pStatus) {
-				pStatus = "Call          ";
-			}
+		if (!SELCALL_OnStatusChannel() || Index >= SELCALL_Count()) {
+			DrawSignals(Row, Y - Row * 19);
+			continue;
 		}
-		DrawRow(Y - Row * 19, pName, pStatus, Line + 4);
+		pEntry = SELCALL_Get(Index);
+		SELCALL_FormatAge(Line, Index++, gTimeSinceBoot);
+		pName = SELCALL_Name(pEntry->From);
+		if (!pName) {
+			for (uint8_t i = 0; i < SELCALL_NAME_LEN; i++) {
+				Code[i] = i < SELCALL_CODE_LEN ? pEntry->From[i] : ' ';
+			}
+			pName = Code;
+		}
+		pStatus = SELCALL_Status(pEntry->Status);
+		DrawRow(Y - Row * 19, pName, pStatus ? pStatus : "Call          ", Line + 4);
 	}
 }
 
