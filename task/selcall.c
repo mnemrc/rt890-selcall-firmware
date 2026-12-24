@@ -131,7 +131,7 @@ static void DrawOwn(void)
 
 	if (!gScannerMode) {
 		UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, bLock, bStunned ? COLOR_RED : COLOR_FOREGROUND);
-		DISPLAY_DrawRectangle0(STATUS_LOCK_X + 8, 86, 11, 8, gColorBackground);
+		DISPLAY_DrawRectangle0(STATUS_LOCK_X + 8, 85, 12, 10, gColorBackground);
 		if (!bLock && SELCALL_Enabled()) {
 			gColorForeground = COLOR_FOREGROUND;
 			UI_DrawSmallString(STATUS_LOCK_X, 86, SELCALL_Own(), SELCALL_CODE_LEN);
