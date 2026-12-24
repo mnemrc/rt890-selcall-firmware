@@ -75,6 +75,12 @@ int main(void)
 	int Seen = 0;
 	for (int i = 0; i < SELCALL_Count(); i++) Seen += !SELCALL_IsRepeat(i) && !memcmp(SELCALL_Get(i)->From, "107", 3);
 	CHECK(Seen == 1 && SELCALL_Count() == SELCALL_HISTORY && !memcmp(SELCALL_Get(0)->From, "108", 3) && SELCALL_IsRepeat(2));
+	const int Two = SELCALL_Status('I') != 0;	/* second list */
+	T += 60000; CHECK(Send("101*106#3", 100) == 1 && SELCALL_Get(0)->Status == (Two ? 'C' : 0));
+	T += 60000; CHECK(Send("101*106*3", 100) == 1 && SELCALL_Get(0)->Status == '3');
+	T += 60000; CHECK(Send("101*106*C", 100) == 1 && SELCALL_Get(0)->Status == 0);	/* not a digit */
+	T += 60000; CHECK(Send("101*106#0", 100) == 1 && SELCALL_Get(0)->Status == 0);
+	memcpy(b, "102#5---------", 14); CHECK(SELCALL_BuildCall(b, 5, 14) == (Two ? 9 : 5) && !memcmp(b, Two ? "102*101#5" : "102#5----", 9));
 	char u[4] = ""; int Users = 0;
 	for (const char *n; (n = SELCALL_Entry(Users, u)); Users++) CHECK(strlen(n) == SELCALL_NAME_LEN && SELCALL_Name(u) == n);	/* menu list = phonebook */
 	CHECK(Users > 0 && !SELCALL_Name("199") && !SELCALL_Name("100"));

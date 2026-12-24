@@ -304,6 +304,11 @@ static void MAIN_KeyHandler(KEY_t Key)
 		break;
 
 	case KEY_STAR:
+#if SELCALL_STATUS_CHANNELS
+		if (SELCALL_OnStatusChannel()) {
+			SELCALL_SwitchList();
+		}
+#endif
 		break;
 
 	case KEY_HASH:

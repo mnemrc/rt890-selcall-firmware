@@ -17,12 +17,12 @@
 #include "app/lock.h"
 #include "radio/settings.h"
 #include "ui/gfx.h"
-#include "ui/helper.h"
+#include "ui/main.h"
 
 void LOCK_Toggle(void)
 {
 	gSettings.Lock ^= 1;
-	UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, gSettings.Lock, COLOR_FOREGROUND);
+	UI_DrawLock();
 	SETTINGS_SaveGlobals();
 }
 

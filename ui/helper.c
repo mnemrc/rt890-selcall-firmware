@@ -319,21 +319,22 @@ void UI_DrawStatusIcon(uint8_t X, UI_Icon_t Icon, bool bDraw, uint16_t Color)
 
 void UI_DrawRoger(void)
 {
-	if (SELCALL_OnStatusChannel()) {	// SELCALL_DrawStatus() uses this space
-		return;
-	}
+#if !SELCALL_STATUS_CHANNELS	// else SELCALL_DrawStatus() uses this space
 	gColorForeground = COLOR_FOREGROUND;
 	UI_DrawStatusIcon(28, ICON_BELL, gSettings.RogerBeep != 0, COLOR_FOREGROUND);
 	UI_DrawSmallString(40, 86, gSettings.RogerBeep == 0 ? "  " :
 							   gSettings.RogerBeep == 1 ? "1 " :
 							   gSettings.RogerBeep == 2 ? "2 " : "ID", 2);
+#endif
 }
 
 void UI_DrawVoltage(uint8_t Vfo)
 {
 #if SELCALL_STATUS_CHANNELS
-	if (gScreenMode == SCREEN_MAIN && gSettings.DualDisplay == 0 && SELCALL_OnStatusChannel()) {
-		SELCALL_DrawRadios(72 - (Vfo * 41));
+	if (gScreenMode == SCREEN_MAIN) {
+		if (gSettings.DualDisplay == 0) {
+			SELCALL_DrawPanel(72 - (Vfo * 41));
+		}
 		return;
 	}
 #endif
@@ -1108,6 +1109,13 @@ void UI_DrawNone(void)
 
 void UI_DrawScan(void)
 {
+#if SELCALL_STATUS_CHANNELS
+	if (!gScannerMode) {
+		SELCALL_DrawStatus();
+		return;
+	}
+	DISPLAY_DrawRectangle0(STATUS_LOCK_X, 86, 18, 8, gColorBackground);
+#endif
 	gColorForeground = COLOR_RED;
 	UI_DrawStatusIcon(STATUS_LOCK_X, ICON_SCAN, gScannerMode, gColorForeground);
 	if (!gScannerMode) {

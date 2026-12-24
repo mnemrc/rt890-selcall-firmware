@@ -8,7 +8,7 @@ extern bool gSelCallPending;
 void Task_SelCall(void);
 void SELCALL_ShowList(void);
 // VOX icon, or the code of the last call nobody has looked at yet.
-// On the status channels: own code, last status sent (or a mark before the first one), repeater icon.
+// With status channels also own code and name, and on those channels the last status sent (the list name before the first one).
 void SELCALL_DrawStatus(void);
 void SELCALL_ClearMissed(void);
 // Menu: who is using this radio, from the phonebook. The code is saved in DTMF contact 16.
@@ -21,8 +21,13 @@ void SELCALL_DrawUser(uint8_t Index);
 void SELCALL_NoteSent(void);
 // The selected channel is one of the first SELCALL_STATUS_CHANNELS
 bool SELCALL_OnStatusChannel(void);
-// Single display: the last two radios heard, with their last status and its age. Y = top line of the free half.
-void SELCALL_DrawRadios(uint8_t Y);
+// A signal opened the squelch on the current VFO
+void SELCALL_NoteHeard(void);
+// Single display. Status channels: the last two radios heard, with their last status and its age.
+// Other channels: the last channel with a signal, and how long the radio has been on. Y = top line of the free half.
+void SELCALL_DrawPanel(uint8_t Y);
+// Next status list, if there are two
+void SELCALL_SwitchList(void);
 // The status on screen waiting for the second press, 0 = none. Whatever replaces the dialog must clear it.
 extern char gSelCallStatus;
 // First press: shows the status. bConfirmed: sends 000*own*Digit on the current channel, without PTT.

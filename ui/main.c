@@ -31,20 +31,26 @@
 static bool bStatusChannel;	// how the bar on screen was drawn
 #endif
 
+void UI_DrawLock(void)
+{
+#if SELCALL_STATUS_CHANNELS
+	SELCALL_DrawStatus();
+#else
+	const bool bStunned = gSettings.DtmfState == DTMF_STATE_STUNNED;
+
+	UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, bStunned || gSettings.Lock, bStunned ? COLOR_RED : COLOR_FOREGROUND);
+#endif
+}
+
 static void DrawStatusIcons(void)
 {
 #if SELCALL_STATUS_CHANNELS
 	bStatusChannel = SELCALL_OnStatusChannel();
 #endif
-	if (gSettings.DtmfState == DTMF_STATE_STUNNED) {
-		UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, true, COLOR_RED);
-	} else {
-		UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, gSettings.Lock, COLOR_FOREGROUND);
-	}
-
-	if (!SELCALL_OnStatusChannel()) {
-		UI_DrawStatusIcon(56, ICON_DUAL_WATCH, gSettings.DualStandby, COLOR_FOREGROUND);
-	}
+	UI_DrawLock();
+#if !SELCALL_STATUS_CHANNELS
+	UI_DrawStatusIcon(56, ICON_DUAL_WATCH, gSettings.DualStandby, COLOR_FOREGROUND);
+#endif
 #ifdef ENABLE_SELCALL
 	SELCALL_DrawStatus();
 #else
