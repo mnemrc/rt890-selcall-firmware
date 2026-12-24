@@ -96,6 +96,12 @@ Only the number goes on air, so every radio needs the same list. The texts are i
 [selcall_status.h](../helper/selcall_status.h), up to 14 characters each. Changing them requires a rebuild. Radios with version 0.1.0 show
 a plain call.
 
+### Who is using the radio
+
+The last menu item, **Own Code**, picks the user from the phonebook: the radio takes that person's code, saves it in DTMF contact 16 and
+keeps it at power off. The others see the name of whoever holds the radio. Two radios must not use the same entry. In
+`selcall_names.h`, `""` skips a code.
+
 ### One-key statuses
 
 Not in the released files: build with `make SELCALL_STATUS_CHANNELS=6` to use channels 1 to 6, or another number.

@@ -205,6 +205,7 @@ void SETTINGS_SaveState(void);
 void SETTINGS_SaveDTMF(void);
 void SETTINGS_FactoryReset(void);
 void SETTINGS_SaveDeviceName(void);
+void SETTINGS_SaveOwnCode(void);
 void SETTINGS_BackupSettings(void);
 
 #endif

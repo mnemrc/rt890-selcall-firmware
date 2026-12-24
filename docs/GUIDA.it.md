@@ -100,6 +100,12 @@ Via radio passa solo il numero, quindi tutte le radio devono avere la stessa lis
 [selcall_status.h](../helper/selcall_status.h), massimo 14 caratteri. Per cambiarli bisogna ricompilare. Le radio con la versione 0.1.0
 mostrano una chiamata normale.
 
+### Chi usa la radio
+
+L'ultima voce del menu, **Chi sono**, sceglie la persona dalla rubrica: la radio prende il suo codice, lo salva nel contatto DTMF 16 e lo
+ricorda anche da spenta. Gli altri vedono il nome di chi ha in mano la radio. Due radio non devono usare la stessa voce. In
+`selcall_names.h`, `""` salta un codice.
+
 ### Stati con un tasto
 
 Non è nei file già pronti: compila con `make SELCALL_STATUS_CHANNELS=6` per usare i canali da 1 a 6, o un altro numero.

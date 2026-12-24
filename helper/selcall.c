@@ -167,11 +167,27 @@ const SelCall_Entry_t *SELCALL_Get(uint8_t Index)
 	return &History[Index];
 }
 
+/* "" = unused code */
+static const char Names[][SELCALL_NAME_LEN + 1] = {
+#include "selcall_names.h"
+};
+
+const char *SELCALL_Entry(uint8_t N, char *pCode)
+{
+	for (uint8_t i = 0; i < sizeof(Names) / sizeof(Names[0]); i++) {
+		if (Names[i][0] && N-- == 0) {
+			pCode[0] = '1';
+			pCode[1] = '0' + (i + 1) / 10;
+			pCode[2] = '0' + (i + 1) % 10;
+			return Names[i];
+		}
+	}
+
+	return 0;
+}
+
 const char *SELCALL_Name(const char *pCode)
 {
-	static const char Names[][SELCALL_NAME_LEN + 1] = {
-#include "selcall_names.h"
-	};
 	uint8_t Index;
 
 	if (pCode[0] != '1') {
@@ -179,7 +195,7 @@ const char *SELCALL_Name(const char *pCode)
 	}
 	Index = (pCode[1] - '0') * 10 + pCode[2] - '1';
 
-	return Index < sizeof(Names) / sizeof(Names[0]) ? Names[Index] : 0;
+	return Index < sizeof(Names) / sizeof(Names[0]) && Names[Index][0] ? Names[Index] : 0;
 }
 
 const char *SELCALL_Status(char Digit)

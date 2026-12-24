@@ -38,6 +38,8 @@ uint8_t SELCALL_Count(void);
 const SelCall_Entry_t *SELCALL_Get(uint8_t Index);
 /* This caller also has a newer entry */
 bool SELCALL_IsRepeat(uint8_t Index);
+/* Nth used entry of the phonebook, and its code. 0 past the last one. */
+const char *SELCALL_Entry(uint8_t N, char *pCode);
 /* Phonebook name (selcall_names.h), SELCALL_NAME_LEN characters. 0 if unknown. */
 const char *SELCALL_Name(const char *pCode);
 /* Text of a status (selcall_status.h), SELCALL_STATUS_LEN characters. 0 if not '1'-'9'. */
