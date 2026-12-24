@@ -21,8 +21,15 @@ static uint8_t ListIndex;
 static bool bMissed;
 
 #if SELCALL_STATUS_CHANNELS
-#define MISSED_X	88	// over the last 3 characters of the status
 static char LastSent;	// last status sent, 0 = none
+
+// The small font has no lower case
+static void DrawUpper(uint8_t X, uint8_t Y, const char *pText, uint8_t Length)
+{
+	for (uint8_t i = 0; i < Length; i++) {
+		UI_DrawSmallCharacter(X + i * 6, Y, pText[i] >= 'a' && pText[i] <= 'z' ? pText[i] - 32 : pText[i]);
+	}
+}
 
 void SELCALL_NoteSent(void)
 {
@@ -33,35 +40,69 @@ void SELCALL_NoteSent(void)
 	}
 }
 
+void SELCALL_DrawRadios(uint8_t Y)
+{
+	uint8_t Index = 0;
+
+	for (uint8_t Row = 0; Row < 2; Row++) {
+		char Line[] = "              ";
+		char Code[SELCALL_NAME_LEN];
+		const char *pName = Row ? Line : "RADIO   ";
+		const char *pStatus = Row ? Line : "nessuna       ";
+
+		while (Index < SELCALL_Count() && SELCALL_IsRepeat(Index)) {
+			Index++;
+		}
+		if (Index < SELCALL_Count()) {
+			const SelCall_Entry_t *pEntry = SELCALL_Get(Index);
+
+			SELCALL_FormatAge(Line, Index++, gTimeSinceBoot);
+			pName = SELCALL_Name(pEntry->From);
+			if (!pName) {
+				for (uint8_t i = 0; i < SELCALL_NAME_LEN; i++) {
+					Code[i] = i < SELCALL_CODE_LEN ? pEntry->From[i] : ' ';
+				}
+				pName = Code;
+			}
+			pStatus = SELCALL_Status(pEntry->Status);
+			if (!pStatus) {
+				pStatus = "Chiamata      ";
+			}
+		}
+		gColorForeground = COLOR_GREEN;
+		DrawUpper(3, Y - 4 - Row * 19, pName, SELCALL_NAME_LEN);
+		gColorForeground = COLOR_FOREGROUND;
+		UI_DrawString(53, Y - 8 - Row * 19, pStatus, 11);
+		gColorForeground = COLOR_GREY;
+		UI_DrawSmallString(142, Y - 4 - Row * 19, Line + 4, 3);
+	}
+	gColorForeground = COLOR_FOREGROUND;
+}
+#endif
+
 void SELCALL_DrawStatus(void)
 {
-	const bool bKeys = SELCALL_OnStatusChannel();
-	const bool bVox = gSettings.Vox && !bMissed && !LastSent;
-	const char *pText = LastSent ? SELCALL_Status(LastSent) : bKeys ? "STATI      " : "           ";
-	char Text[11];
+	uint8_t X = 82;
 
-	if (SELCALL_Enabled()) {
+#if SELCALL_STATUS_CHANNELS
+	if (SELCALL_OnStatusChannel()) {
+		X = 114;
 		gColorForeground = COLOR_FOREGROUND;
 		UI_DrawSmallString(1, 86, SELCALL_Own(), SELCALL_CODE_LEN);
-		gColorForeground = !bKeys ? COLOR_GREY : LastSent ? COLOR_FOREGROUND : COLOR_GREEN;
-		for (uint8_t i = 0; i < sizeof(Text); i++) {
-			Text[i] = pText[i] >= 'a' && pText[i] <= 'z' ? pText[i] - 32 : pText[i];	// the small font has no lower case
+		if (!LastSent) {
+			gColorForeground = COLOR_GREEN;
 		}
-		UI_DrawSmallString(40, 86, Text, sizeof(Text));
-	}
-	if (bVox || !SELCALL_Enabled()) {
-		UI_DrawStatusIcon(80, ICON_VOX, bVox, COLOR_FOREGROUND);
-	}
-#else
-#define MISSED_X	82
-
-void SELCALL_DrawStatus(void)
-{
-	UI_DrawStatusIcon(80, ICON_VOX, gSettings.Vox && !bMissed, COLOR_FOREGROUND);
+		DrawUpper(40, 86, LastSent ? SELCALL_Status(LastSent) : "STATI      ", 11);
+		UI_DrawSmallString(109, 86, "    ", 4);
+		if (gSettings.RepeaterMode && !bMissed) {
+			UI_DrawStatusIcon(109, gSettings.RepeaterMode == 1 ? ICON_TR : ICON_RR, true, COLOR_FOREGROUND);
+		}
+	} else
 #endif
+	UI_DrawStatusIcon(80, ICON_VOX, gSettings.Vox && !bMissed, COLOR_FOREGROUND);
 	if (bMissed) {
 		gColorForeground = COLOR_GREEN;
-		UI_DrawSmallString(MISSED_X, 86, SELCALL_Get(0)->From, SELCALL_CODE_LEN);
+		UI_DrawSmallString(X, 86, SELCALL_Get(0)->From, SELCALL_CODE_LEN);
 	}
 	gColorForeground = COLOR_FOREGROUND;
 }

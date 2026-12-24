@@ -19,6 +19,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "task/selcall.h"
 
 enum UI_Icon_t {
 	ICON_LOCK       = 0x0008U,
@@ -40,12 +41,8 @@ void UI_DrawString(uint8_t X, uint8_t Y, const char *String, uint8_t Size);
 void UI_DrawSmallCharacter(uint8_t X, uint8_t Y, char Digit);
 void UI_DrawDigits(const char *pDigits, uint8_t Vfo);
 void UI_DrawSmallString(uint8_t X, uint8_t Y, const char *String, uint8_t Size);
-// Lock or scan icon. With status channels the own code takes the corner.
-#if SELCALL_STATUS_CHANNELS
-#define STATUS_LOCK_X	20
-#else
-#define STATUS_LOCK_X	4
-#endif
+// Lock or scan icon. On the status channels the own code takes the corner.
+#define STATUS_LOCK_X	(SELCALL_OnStatusChannel() ? 20 : 4)
 void UI_DrawStatusIcon(uint8_t X, UI_Icon_t Icon, bool bDraw, uint16_t Color);
 void UI_DrawRoger(void);
 void UI_DrawVoltage(uint8_t Vfo);

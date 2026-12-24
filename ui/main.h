@@ -23,6 +23,10 @@
 void DrawStatusBar(void);
 void UI_DrawMain(bool bSkipStatus);
 void UI_DrawRepeaterMode(void);
+#if SELCALL_STATUS_CHANNELS
+// Redraws the bar and the free half when the selected channel enters or leaves the status channels
+void UI_UpdateStatusChannel(void);
+#endif
 void UI_DrawBattery(bool bDisplayVoltage);
 
 #endif

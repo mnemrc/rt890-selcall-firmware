@@ -27,24 +27,24 @@
 #include "ui/main.h"
 #include "ui/vfo.h"
 
-void DrawStatusBar(void)
+#if SELCALL_STATUS_CHANNELS
+static bool bStatusChannel;	// how the bar on screen was drawn
+#endif
+
+static void DrawStatusIcons(void)
 {
-	DISPLAY_Fill(0, 159, 0, 96, COLOR_BACKGROUND);
-	// DISPLAY_DrawRectangle0(0, 41, 160, 1, gSettings.BorderColor);
-
-	#ifdef ENABLE_STATUS_BAR_LINE
-		DISPLAY_DrawRectangle0(0, 83, 160, 1, COLOR_GREY);
-	#endif
-
+#if SELCALL_STATUS_CHANNELS
+	bStatusChannel = SELCALL_OnStatusChannel();
+#endif
 	if (gSettings.DtmfState == DTMF_STATE_STUNNED) {
 		UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, true, COLOR_RED);
 	} else {
 		UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, gSettings.Lock, COLOR_FOREGROUND);
 	}
 
-#if !SELCALL_STATUS_CHANNELS
-	UI_DrawStatusIcon(56, ICON_DUAL_WATCH, gSettings.DualStandby, COLOR_FOREGROUND);
-#endif
+	if (!SELCALL_OnStatusChannel()) {
+		UI_DrawStatusIcon(56, ICON_DUAL_WATCH, gSettings.DualStandby, COLOR_FOREGROUND);
+	}
 #ifdef ENABLE_SELCALL
 	SELCALL_DrawStatus();
 #else
@@ -55,6 +55,39 @@ void DrawStatusBar(void)
 	UI_DrawStatusIcon(139, ICON_BATTERY, true, COLOR_FOREGROUND);
 	UI_DrawBattery(!gSettings.RepeaterMode);
 }
+
+void DrawStatusBar(void)
+{
+	DISPLAY_Fill(0, 159, 0, 96, COLOR_BACKGROUND);
+	// DISPLAY_DrawRectangle0(0, 41, 160, 1, gSettings.BorderColor);
+
+	#ifdef ENABLE_STATUS_BAR_LINE
+		DISPLAY_DrawRectangle0(0, 83, 160, 1, COLOR_GREY);
+	#endif
+
+	DrawStatusIcons();
+}
+
+#if SELCALL_STATUS_CHANNELS
+void UI_UpdateStatusChannel(void)
+{
+	const uint8_t Y = gSettings.CurrentVfo ? 42 : 1;	// the half without the selected VFO
+
+	if (SELCALL_OnStatusChannel() == bStatusChannel) {
+		return;
+	}
+	DISPLAY_Fill(0, 159, 84, 96, COLOR_BACKGROUND);
+	DrawStatusIcons();
+	if (gScannerMode) {
+		UI_DrawScan();
+	}
+	if (gSettings.DualDisplay == 0 && gCurrentVfo == gSettings.CurrentVfo) {
+		DISPLAY_Fill(1, 158, Y, Y + 39, COLOR_BACKGROUND);
+		UI_DrawVoltage(!gSettings.CurrentVfo);
+	}
+	gColorForeground = COLOR_FOREGROUND;
+}
+#endif
 
 void UI_DrawMain(bool bSkipStatus)
 {
@@ -94,6 +127,12 @@ void UI_DrawMain(bool bSkipStatus)
 
 void UI_DrawRepeaterMode(void)
 {
+	if (SELCALL_OnStatusChannel()) {
+#ifdef ENABLE_SELCALL
+		SELCALL_DrawStatus();
+#endif
+		return;
+	}
 	if (gSettings.RepeaterMode) {
 		DISPLAY_DrawRectangle0(109, 86, 30, 8, gColorBackground);
 		UI_DrawStatusIcon(109, gSettings.RepeaterMode == 1 ? ICON_TR : ICON_RR, true, COLOR_FOREGROUND);
@@ -121,7 +160,7 @@ void UI_DrawBattery(bool bDisplayVoltage)
 	DISPLAY_DrawRectangle0(157 - i, 86, i, 8, Color);
 
 	// Battery voltage
-	if (bDisplayVoltage){
+	if (bDisplayVoltage && !SELCALL_OnStatusChannel()) {
 		UI_DrawStatusIcon(109, ICON_RR, false, 0);	// Clear Repeater icon
 		gColorForeground = COLOR_FOREGROUND;
 		Int2Ascii(gBatteryVoltage, 2);

@@ -29,6 +29,7 @@
 #include "radio/settings.h"
 #include "ui/font.h"
 #include "ui/gfx.h"
+#include "task/selcall.h"
 #include "ui/helper.h"
 #include "ui/vfo.h"
 
@@ -318,17 +319,24 @@ void UI_DrawStatusIcon(uint8_t X, UI_Icon_t Icon, bool bDraw, uint16_t Color)
 
 void UI_DrawRoger(void)
 {
-#if !SELCALL_STATUS_CHANNELS	// else SELCALL_DrawStatus() uses this space
+	if (SELCALL_OnStatusChannel()) {	// SELCALL_DrawStatus() uses this space
+		return;
+	}
 	gColorForeground = COLOR_FOREGROUND;
 	UI_DrawStatusIcon(28, ICON_BELL, gSettings.RogerBeep != 0, COLOR_FOREGROUND);
 	UI_DrawSmallString(40, 86, gSettings.RogerBeep == 0 ? "  " :
 							   gSettings.RogerBeep == 1 ? "1 " :
 							   gSettings.RogerBeep == 2 ? "2 " : "ID", 2);
-#endif
 }
 
 void UI_DrawVoltage(uint8_t Vfo)
 {
+#if SELCALL_STATUS_CHANNELS
+	if (gScreenMode == SCREEN_MAIN && gSettings.DualDisplay == 0 && SELCALL_OnStatusChannel()) {
+		SELCALL_DrawRadios(72 - (Vfo * 41));
+		return;
+	}
+#endif
 	if ((gSettings.DualDisplay == 0 && gScreenMode == SCREEN_MAIN)
 #ifdef ENABLE_REGISTER_EDIT
 		|| (gScreenMode == SCREEN_REGEDIT)

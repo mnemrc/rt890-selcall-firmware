@@ -70,6 +70,11 @@ int main(void)
 	}
 	CHECK(memcmp(r[0], r[1], sizeof r[0]) && memcmp(r[1], r[2], sizeof r[0]) && memcmp(r[0], r[2], sizeof r[0]));
 	SELCALL_SetOwn("", 0); CHECK(!SELCALL_Roger(r[0])); SELCALL_SetOwn("101", 3);
+	T += 60000; Send("101*107", 100);
+	for (int i = 0; i < 12; i++) { T += 20000; Send(i & 1 ? "101*108" : "101*109", 100); }	/* chatty radios do not push out a quiet one */
+	int Seen = 0;
+	for (int i = 0; i < SELCALL_Count(); i++) Seen += !SELCALL_IsRepeat(i) && !memcmp(SELCALL_Get(i)->From, "107", 3);
+	CHECK(Seen == 1 && SELCALL_Count() == SELCALL_HISTORY && !memcmp(SELCALL_Get(0)->From, "108", 3) && SELCALL_IsRepeat(2));
 	T = 0xFFFFFF00u; CHECK(Send("101*105", 100) == 1);	/* counter wrap */
 	printf(Fails ? "%d failures\n" : "all tests ok\n", Fails);
 	return Fails != 0;
