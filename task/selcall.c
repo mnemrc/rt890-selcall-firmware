@@ -124,7 +124,7 @@ void SELCALL_SendStatus(char Digit)
 	RADIO_EndTX();
 	UI_DrawDialog();
 	gColorForeground = COLOR_FOREGROUND;
-	UI_DrawString(10, 54, "Sent to all:", 12);
+	UI_DrawString(10, 54, "Inviato a tutti:", 16);
 	gColorForeground = COLOR_GREEN;
 	UI_DrawString(10, 38, pStatus, SELCALL_STATUS_LEN);
 	gRedrawScreen = true;
