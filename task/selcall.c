@@ -204,8 +204,8 @@ static void DrawSignals(uint8_t Row, uint8_t Y)
 	if (Row == 0) {
 		const char *pTone = UI_FormatCss(gVfoInfo[Vfo].CodeType, gVfoInfo[Vfo].Code, Vfo);
 
-		for (uint8_t i = 0; i < 5 && pTone[0] != 'O'; i++) {
-			Text[i] = pTone[i];
+		for (uint8_t i = 0; i < 11 && pTone[0] != 'O'; i++) {	// not OFF
+			Text[i] = i < 5 ? pTone[i] : ' ';
 		}
 		if (bValid) {
 			SELCALL_FormatTime(Time, gTimeSinceBoot - Signals.Time);
