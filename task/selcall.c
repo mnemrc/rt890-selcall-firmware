@@ -20,20 +20,43 @@ char gSelCallStatus;
 static uint8_t ListIndex;
 static bool bMissed;
 
+#if SELCALL_STATUS_CHANNELS
+#define MISSED_X	90	// over the last 3 characters of the status
+static char LastSent;	// last status sent, 0 = none
+
+void SELCALL_NoteSent(void)
+{
+	const char *pFrame = gDTMF_Input.String;
+
+	if (gDTMF_Input.Length == SELCALL_CALL_LEN && pFrame[3] == '*' && pFrame[7] == '*' && SELCALL_Status(pFrame[8])) {
+		LastSent = pFrame[8];
+	}
+}
+
 void SELCALL_DrawStatus(void)
 {
-#if SELCALL_STATUS_CHANNELS
+	const bool bKeys = SELCALL_OnStatusChannel();
+	const bool bVox = gSettings.Vox && !bMissed && !LastSent;
+
 	if (SELCALL_Enabled()) {
 		gColorForeground = COLOR_FOREGROUND;
-		UI_DrawSmallString(24, 86, SELCALL_Own(), SELCALL_CODE_LEN);
-		gColorForeground = COLOR_GREEN;
-		UI_DrawSmallString(47, 86, SELCALL_OnStatusChannel() ? "STAT " : "     ", 5);
+		UI_DrawSmallString(1, 86, SELCALL_Own(), SELCALL_CODE_LEN);
+		gColorForeground = !bKeys ? COLOR_GREY : LastSent ? COLOR_FOREGROUND : COLOR_GREEN;
+		UI_DrawSmallString(42, 86, LastSent ? SELCALL_Status(LastSent) : bKeys ? "STAT       " : "           ", 11);
 	}
-#endif
+	if (bVox || !SELCALL_Enabled()) {
+		UI_DrawStatusIcon(80, ICON_VOX, bVox, COLOR_FOREGROUND);
+	}
+#else
+#define MISSED_X	82
+
+void SELCALL_DrawStatus(void)
+{
 	UI_DrawStatusIcon(80, ICON_VOX, gSettings.Vox && !bMissed, COLOR_FOREGROUND);
+#endif
 	if (bMissed) {
 		gColorForeground = COLOR_GREEN;
-		UI_DrawSmallString(82, 86, SELCALL_Get(0)->From, SELCALL_CODE_LEN);
+		UI_DrawSmallString(MISSED_X, 86, SELCALL_Get(0)->From, SELCALL_CODE_LEN);
 	}
 	gColorForeground = COLOR_FOREGROUND;
 }

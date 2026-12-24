@@ -109,8 +109,9 @@ Qualsiasi altro tasto annulla. Per scrivere lì un numero di
 canale premi prima **0**, poi le tre cifre. Se il canale è occupato non parte nulla e senti un beep basso. Il blocco tasti
 evita gli invii per sbaglio.
 
-In questa versione la barra in alto mostra il codice della radio, e **STATI** in verde quando i tasti inviano gli stati, al posto
-delle icone di roger beep e doppio ascolto.
+In questa versione la barra in alto mostra nell'angolo il codice della radio, poi l'ultimo stato inviato, al posto delle icone di
+roger beep e doppio ascolto. Prima del primo invio, **STATI** in verde segnala i canali dove i tasti inviano gli stati. Sugli altri
+canali l'ultimo stato è grigio.
 
 ### Ricevere
 

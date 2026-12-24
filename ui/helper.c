@@ -1101,12 +1101,12 @@ void UI_DrawNone(void)
 void UI_DrawScan(void)
 {
 	gColorForeground = COLOR_RED;
-	UI_DrawStatusIcon(4, ICON_SCAN, gScannerMode, gColorForeground);
+	UI_DrawStatusIcon(STATUS_LOCK_X, ICON_SCAN, gScannerMode, gColorForeground);
 	if (!gScannerMode) {
-		UI_DrawSmallString(18, 86, " ", 1);
+		UI_DrawSmallString(STATUS_LOCK_X + 14, 86, " ", 1);
 	} else {
 		if (WORKMODE(gSettings.CurrentVfo)) {
-			UI_DrawSmallString(18, 86, gExtendedSettings.ScanAll ? "A" :
+			UI_DrawSmallString(STATUS_LOCK_X + 14, 86, gExtendedSettings.ScanAll ? "A" :
 									   gExtendedSettings.CurrentScanList == 0 ? "1" :
 									   gExtendedSettings.CurrentScanList == 1 ? "2" :
 									   gExtendedSettings.CurrentScanList == 2 ? "3" :

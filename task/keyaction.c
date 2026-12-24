@@ -289,7 +289,11 @@ void KeypressAction(uint8_t Action) {
 					RADIO_EndTX();
 					VOX_IsTransmitting = false;
 				}
+#ifdef ENABLE_SELCALL
+				SELCALL_DrawStatus();
+#else
 				UI_DrawStatusIcon(80, ICON_VOX, gSettings.Vox, COLOR_FOREGROUND);
+#endif
 				UI_DrawDialogText(DIALOG_VOX, gSettings.Vox);
 				break;
 
