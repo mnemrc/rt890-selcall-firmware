@@ -2,6 +2,7 @@
 #include "driver/beep.h"
 #include "driver/delay.h"
 #include "driver/speaker.h"
+#include "helper/dtmf.h"
 #include "helper/helper.h"
 #include "helper/selcall.h"
 #include "misc.h"
@@ -94,3 +95,39 @@ void SELCALL_ShowList(void)
 	}
 	Show(ListIndex);
 }
+
+#if SELCALL_STATUS_CHANNEL
+void SELCALL_SendStatus(char Digit)
+{
+	const char *pStatus = SELCALL_Status(Digit);
+
+	// Only on a free channel: RX and incoming signals block it.
+	if (!SELCALL_Enabled() || !pStatus || gRadioMode != RADIO_MODE_QUIET || gPttLock) {
+		BEEP_Play(440, 4, 80);
+		return;
+	}
+	DTMF_ResetString();
+	for (uint8_t i = 0; i < SELCALL_CODE_LEN; i++) {
+		gDTMF_Input.String[i] = '0';
+	}
+	gDTMF_Input.String[SELCALL_CODE_LEN] = '*';
+	gDTMF_Input.String[SELCALL_CODE_LEN + 1] = Digit;
+	gDTMF_Input.Length = SELCALL_CODE_LEN + 2;
+	gDTMF_InputMode = true;
+	RADIO_StartTX(true);
+	if (gRadioMode != RADIO_MODE_TX) {	// TX lock, or no TX on this band
+		DTMF_ResetString();
+		gDTMF_InputMode = false;
+		BEEP_Play(440, 4, 80);
+		return;
+	}
+	RADIO_EndTX();
+	UI_DrawDialog();
+	gColorForeground = COLOR_FOREGROUND;
+	UI_DrawString(10, 54, "Sent to all:", 12);
+	gColorForeground = COLOR_GREEN;
+	UI_DrawString(10, 38, pStatus, SELCALL_STATUS_LEN);
+	gRedrawScreen = true;
+	VOX_Timer = 3000;
+}
+#endif
