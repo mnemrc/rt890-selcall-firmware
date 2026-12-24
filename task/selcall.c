@@ -21,7 +21,7 @@ static uint8_t ListIndex;
 static bool bMissed;
 
 #if SELCALL_STATUS_CHANNELS
-#define MISSED_X	90	// over the last 3 characters of the status
+#define MISSED_X	88	// over the last 3 characters of the status
 static char LastSent;	// last status sent, 0 = none
 
 void SELCALL_NoteSent(void)
@@ -37,12 +37,17 @@ void SELCALL_DrawStatus(void)
 {
 	const bool bKeys = SELCALL_OnStatusChannel();
 	const bool bVox = gSettings.Vox && !bMissed && !LastSent;
+	const char *pText = LastSent ? SELCALL_Status(LastSent) : bKeys ? "STAT       " : "           ";
+	char Text[11];
 
 	if (SELCALL_Enabled()) {
 		gColorForeground = COLOR_FOREGROUND;
 		UI_DrawSmallString(1, 86, SELCALL_Own(), SELCALL_CODE_LEN);
 		gColorForeground = !bKeys ? COLOR_GREY : LastSent ? COLOR_FOREGROUND : COLOR_GREEN;
-		UI_DrawSmallString(42, 86, LastSent ? SELCALL_Status(LastSent) : bKeys ? "STAT       " : "           ", 11);
+		for (uint8_t i = 0; i < sizeof(Text); i++) {
+			Text[i] = pText[i] >= 'a' && pText[i] <= 'z' ? pText[i] - 32 : pText[i];	// the small font has no lower case
+		}
+		UI_DrawSmallString(40, 86, Text, sizeof(Text));
 	}
 	if (bVox || !SELCALL_Enabled()) {
 		UI_DrawStatusIcon(80, ICON_VOX, bVox, COLOR_FOREGROUND);
