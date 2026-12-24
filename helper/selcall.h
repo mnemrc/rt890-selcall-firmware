@@ -15,6 +15,7 @@
 #define SELCALL_LINE_LEN	14
 #define SELCALL_NAME_LEN	8
 #define SELCALL_STATUS_LEN	14
+#define SELCALL_ROGER_LEN	9
 
 typedef struct {
 	uint32_t Time;
@@ -39,6 +40,8 @@ const char *SELCALL_Name(const char *pCode);
 const char *SELCALL_Status(char Digit);
 /* Status text while dialing DDD*S. 0 for any other input. */
 const char *SELCALL_InputStatus(const char *pInput, uint8_t Length);
+/* Fills in the SELCALL_ROGER_LEN frequencies (Hz) of this radio's own roger melody. False without an own code. */
+bool SELCALL_Roger(uint16_t *pTones);
 /* "1/3 12m ago   ": always SELCALL_LINE_LEN characters, no terminator */
 void SELCALL_FormatAge(char *pOut, uint8_t Index, uint32_t Now);
 

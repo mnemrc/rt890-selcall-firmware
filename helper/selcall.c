@@ -177,6 +177,32 @@ const char *SELCALL_InputStatus(const char *pInput, uint8_t Length)
 	return SELCALL_Status(pInput[SELCALL_CODE_LEN + 1]);
 }
 
+bool SELCALL_Roger(uint16_t *pTones)
+{
+	/* ZVEI tones raised by 4.5%, halfway to the next one, so that real ZVEI decoders ignore them */
+	static const uint16_t Tones[] = { 846, 925, 1014, 1108, 1212, 1327, 1463, 1599, 1745, 1912, 2090, 2299, 2508 };
+	const uint8_t Size = sizeof(Tones) / sizeof(Tones[0]);
+	uint32_t Seed = ((Own[0] - '0') * 100 + (Own[1] - '0') * 10 + Own[2] - '0') * 2654435761U;
+	uint8_t Last = Size;
+
+	if (!bEnabled) {
+		return false;
+	}
+	for (uint8_t i = 0; i < SELCALL_ROGER_LEN; i++) {
+		uint8_t Tone;
+
+		Seed = Seed * 1103515245U + 12345U;
+		Tone = (Seed >> 16) % Size;
+		if (Tone == Last) {
+			Tone = (Tone + 5) % Size;
+		}
+		pTones[i] = Tones[Tone];
+		Last = Tone;
+	}
+
+	return true;
+}
+
 void SELCALL_FormatAge(char *pOut, uint8_t Index, uint32_t Now)
 {
 	static const char Tail[] = " fa ";

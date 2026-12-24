@@ -62,6 +62,14 @@ int main(void)
 	CHECK(SELCALL_BuildCall(b, 5, 14) == 9 && !memcmp(b, "102*101*5", 9));
 	memcpy(b, "102*0---------", 14); CHECK(SELCALL_BuildCall(b, 5, 14) == 5 && b[5] == '-');
 	memcpy(b, "10255---------", 14); CHECK(SELCALL_BuildCall(b, 5, 14) == 5);
+	uint16_t r[3][SELCALL_ROGER_LEN];
+	for (int i = 0; i < 3; i++) {
+		char s[4]; snprintf(s, sizeof s, "10%d", i + 1); SELCALL_SetOwn(s, 3);
+		CHECK(SELCALL_Roger(r[i]));
+		for (int k = 1; k < SELCALL_ROGER_LEN; k++) CHECK(r[i][k] != r[i][k - 1]);	/* no two equal in a row */
+	}
+	CHECK(memcmp(r[0], r[1], sizeof r[0]) && memcmp(r[1], r[2], sizeof r[0]) && memcmp(r[0], r[2], sizeof r[0]));
+	SELCALL_SetOwn("", 0); CHECK(!SELCALL_Roger(r[0])); SELCALL_SetOwn("101", 3);
 	T = 0xFFFFFF00u; CHECK(Send("101*105", 100) == 1);	/* counter wrap */
 	printf(Fails ? "%d failures\n" : "all tests ok\n", Fails);
 	return Fails != 0;
