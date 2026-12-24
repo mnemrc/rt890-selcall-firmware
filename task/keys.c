@@ -36,6 +36,9 @@
 	#include "task/noaa.h"
 #endif
 #include "task/screen.h"
+#ifdef ENABLE_SELCALL
+	#include "task/selcall.h"
+#endif
 #include "ui/dialog.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
@@ -91,6 +94,12 @@ static void VFO_AppendDigit(char Digit)
 static void MAIN_KeyHandler(KEY_t Key)
 {
 	uint8_t Vfo = 1;
+#if SELCALL_STATUS_CHANNEL
+	static bool bChannelInput;	// 0 was pressed: the next digits are a channel number
+	const bool bWasChannelInput = bChannelInput;
+
+	bChannelInput = false;
+#endif
 
 	VOX_Timer = 0;
 	Task_UpdateScreen();
@@ -107,6 +116,18 @@ static void MAIN_KeyHandler(KEY_t Key)
 		if (gFM_Mode < FM_MODE_SCROLL_UP) {
 			if (gFM_Mode == FM_MODE_PLAY) {
 				FM_AppendDigit(Key);
+			} else
+#endif
+#if SELCALL_STATUS_CHANNEL
+			if (WORKMODE(gSettings.CurrentVfo) && !gFrequencyReverse && gInputBoxWriteIndex == 0 && !bWasChannelInput
+					&& gSettings.VfoChNo[gSettings.CurrentVfo] == SELCALL_STATUS_CHANNEL - 1) {
+				if (Key != KEY_0) {
+					SELCALL_SendStatus('0' + Key);
+					break;
+				}
+				bChannelInput = true;
+				INPUTBOX_Pad(0, '-');
+				UI_DrawDigits(gInputBox, gSettings.CurrentVfo);
 			} else
 #endif
 			if (WORKMODE(gSettings.CurrentVfo) && !gFrequencyReverse) {
@@ -210,6 +231,13 @@ static void MAIN_KeyHandler(KEY_t Key)
 		break;
 
 	case KEY_EXIT:
+#if SELCALL_STATUS_CHANNEL
+		if (bWasChannelInput && gInputBoxWriteIndex == 0) {
+			RADIO_DrawWorkMode();
+			BEEP_Play(440, 4, 80);
+			break;
+		}
+#endif
 		if (gScannerMode) {
 			// stop scanner and restore initial channel or frequency
 			if (WORKMODE(gSettings.CurrentVfo)) {

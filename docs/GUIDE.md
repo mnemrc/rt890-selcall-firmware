@@ -96,6 +96,14 @@ Only the number goes on air, so every radio needs the same list. The texts are i
 [selcall_status.h](../helper/selcall_status.h), up to 14 characters each. Changing them requires a rebuild. Radios with version 0.1.0 show
 a plain call.
 
+### One-key statuses
+
+Not in the released files: build with `make SELCALL_STATUS_CHANNEL=1` to use channel 1, or another number.
+
+On that channel, a short press on **1** to **9** transmits the status to everyone at once, without PTT. To type a channel number
+there, press **0** first, then the three digits. If the channel is busy nothing is sent and you hear a low beep. The key lock
+prevents sending by accident.
+
 ### Receive
 
 The radio rings when the caller releases PTT, even with the key beep off, and shows the caller for 10 seconds.

@@ -31,6 +31,8 @@ ENABLE_VOICE_PROMPT		?= 0
 ENABLE_MULTIBOOT		?= 0
 # DTMF selective calling (DDD*MMM), see helper/selcall.h
 ENABLE_SELCALL			?= 1
+# Channel (1-999) where keys 1-9 send that status to everyone at once, and 0 starts a channel number. 0 = off
+SELCALL_STATUS_CHANNEL		?= 0
 # Light theme and its menu entry - 0.1 kB. When 0 the radio always uses the dark theme.
 ENABLE_LIGHT_THEME		?= 0
 # Space saving options
@@ -246,7 +248,7 @@ ifeq ($(PCB_VER_2_1),1)
 	CFLAGS += -DPCB_VER_2_1
 endif
 ifeq ($(ENABLE_SELCALL),1)
-	CFLAGS += -DENABLE_SELCALL
+	CFLAGS += -DENABLE_SELCALL -DSELCALL_STATUS_CHANNEL=$(SELCALL_STATUS_CHANNEL)
 endif
 ifeq ($(ENABLE_ALT_SQUELCH),1)
 	CFLAGS += -DENABLE_ALT_SQUELCH

@@ -100,6 +100,14 @@ Via radio passa solo il numero, quindi tutte le radio devono avere la stessa lis
 [selcall_status.h](../helper/selcall_status.h), massimo 14 caratteri. Per cambiarli bisogna ricompilare. Le radio con la versione 0.1.0
 mostrano una chiamata normale.
 
+### Stati con un tasto
+
+Non è nei file già pronti: compila con `make SELCALL_STATUS_CHANNEL=1` per usare il canale 1, o un altro numero.
+
+Su quel canale, premendo breve da **1** a **9** lo stato parte subito verso tutti, senza PTT. Per scrivere lì un numero di
+canale premi prima **0**, poi le tre cifre. Se il canale è occupato non parte nulla e senti un beep basso. Il blocco tasti
+evita gli invii per sbaglio.
+
 ### Ricevere
 
 La radio suona quando chi chiama rilascia il PTT, anche con il beep tasti spento, e mostra chi è per 10 secondi.
