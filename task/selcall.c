@@ -24,7 +24,7 @@ void SELCALL_DrawStatus(void)
 		gColorForeground = COLOR_FOREGROUND;
 		UI_DrawSmallString(24, 86, SELCALL_Own(), SELCALL_CODE_LEN);
 		gColorForeground = COLOR_GREEN;
-		UI_DrawSmallString(47, 86, SELCALL_OnStatusChannel() ? "STAT " : "     ", 5);
+		UI_DrawSmallString(47, 86, SELCALL_OnStatusChannel() ? "STATI" : "     ", 5);
 	}
 #endif
 	UI_DrawStatusIcon(80, ICON_VOX, gSettings.Vox && !bMissed, COLOR_FOREGROUND);
