@@ -241,6 +241,25 @@ static uint16_t MeasureTone(uint8_t *pType)
 	return 0;
 }
 
+const char *CSS_ToneName(uint16_t Code)
+{
+	static const struct {
+		uint16_t Code;
+		char Name[6];
+	} Names[] = {
+#include "helper/tone_names.h"
+		{ 0 }
+	};
+
+	for (uint8_t i = 0; Names[i].Code; i++) {
+		if (Names[i].Code == Code) {
+			return Names[i].Name;
+		}
+	}
+
+	return 0;
+}
+
 bool CSS_ReadTone(uint32_t Frequency)
 {
 	static uint16_t LastCode;

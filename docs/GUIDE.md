@@ -115,11 +115,10 @@ In this build the top bar shows the radio's own code and name on every channel, 
 those channels it also shows the last status sent (the name of the status list in green before the first one), in the place of VOX and voltage.
 
 With a single frequency on screen, the free half lists the last two radios heard on those channels: name, last status and how long ago.
-It only knows radios that called or sent a status since power on: a radio that is on but silent is not listed. On the other channels it
-shows the last channel with a signal, how long ago, and how long the radio has been on.
+It only knows radios that called or sent a status since power on: a radio that is on but silent is not listed. On the other channels it stays empty.
 
-A second list of nine statuses can be added in `selcall_status.h`, with names in `selcall_lists.h`. On those channels **\*** switches
-between the lists, and the name of the one in use takes the place of the scan lists under the frequency. The second list is sent as `000#5` instead of `000*5`, so the receiver always shows the right text.
+A second and a third list of nine statuses can be added in `selcall_status.h`, with names in `selcall_lists.h`. On those channels **\*** switches
+between the lists, and the name of the one in use takes the place of the scan lists under the frequency. The second list is sent as `000#5` instead of `000*5`, the third as `000A5`, so the receiver always shows the right text.
 
 ### Receive
 
@@ -144,7 +143,7 @@ and the status in the top bar turns green. If nobody confirms within a few secon
 - Every radio needs its own phonebook entry, and the same phonebook.
 - Calls without a status, statuses heard on other channels and radios left in the menu do not confirm.
 
-Other radios can confirm status 5 of radio 101 by sending `101#102*5`, or `101#102#5` for the second list.
+Other radios can confirm status 5 of radio 101 by sending `101#102*5`, or `101#102#5` and `101#102A5` for the second and third list.
 
 ### Alarm status
 
@@ -168,8 +167,12 @@ To find the tone used on the current channel, press **\*** in the detector. The 
 transmits. You do not need it to listen: with no RX tone set you hear everything.
 
 Built with `make ENABLE_HEARD_TONE=1`, the radio also looks for the tone during normal reception. On FM channels with no RX tone, after
-about a second of signal, the code appears in green in the place of `OFF` and stays there until another one is heard. It is only
+about a second of signal, the code appears in green in the place of `OFF` and stays there until the next signal. It is only
 shown: to transmit with it, set it in the menu. The same DCS code can have two names, such as `D023N` and `D047I`: the `N` one is shown.
+
+This can also tell radios apart: give each one its own CTCSS TX tone and a five-letter name in `helper/tone_names.h`, and the name
+appears in the place of the tone. The channel must have no RX tone, so you also hear everybody else on it. Anyone using the same
+tone gets the same name.
 
 ## Spectrum
 

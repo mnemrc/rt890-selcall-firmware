@@ -42,6 +42,8 @@ extern uint16_t gHeardCode;
 extern uint32_t gHeardFrequency;
 // While receiving. True when a new tone was heard twice in a row.
 bool CSS_ReadTone(uint32_t Frequency);
+// Name in helper/tone_names.h, 5 characters. 0 if there is none.
+const char *CSS_ToneName(uint16_t Code);
 #endif
 
 #endif

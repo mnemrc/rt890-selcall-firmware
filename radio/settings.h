@@ -171,7 +171,7 @@ typedef struct __attribute__((packed)) {
 	// 0x0F
 	uint8_t ScanAll: 1;
 	uint8_t MicGainLevel: 6;
-	uint8_t FirstStatusList: 1;	// 1 on a blank flash
+	uint8_t Unused: 1;
 	// 0x10
 	uint8_t SqRSSIBase;
 	// 0x12
@@ -181,7 +181,10 @@ typedef struct __attribute__((packed)) {
 	//0x14
 	uint8_t SqMode: 2;
 	uint8_t ScanDelay: 6;
-	//0x15...
+	//0x15
+	uint8_t StatusList: 2;	// 3 on a blank flash
+	uint8_t Unused2: 6;
+	//0x16...
 } gExtendedSettings_t;
 
 extern Calibration_t gCalibration;

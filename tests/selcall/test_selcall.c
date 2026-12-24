@@ -81,6 +81,14 @@ int main(void)
 	T += 60000; CHECK(Send("101*106*C", 100) == 1 && SELCALL_Get(0)->Status == 0);	/* not a digit */
 	T += 60000; CHECK(Send("101*106#0", 100) == 1 && SELCALL_Get(0)->Status == 0);
 	memcpy(b, "102#5---------", 14); CHECK(SELCALL_BuildCall(b, 5, 14) == (Two ? 9 : 5) && !memcmp(b, Two ? "102*101#5" : "102#5----", 9));
+	const int Three = SELCALL_CountLists() == 3;	/* third list */
+	T += 60000; CHECK(Send("101*106A3", 100) == 1 && SELCALL_Get(0)->Status == (Three ? 'L' : 0));
+	memcpy(b, "102A9---------", 14); CHECK(SELCALL_BuildCall(b, 5, 14) == (Three ? 9 : 5) && !memcmp(b, Three ? "102*101A9" : "102A9----", 9));
+	for (int l = 0; l < SELCALL_CountLists(); l++) for (char d = '1'; d <= '9'; d++) {
+		char p[2]; const char c = SELCALL_StatusCode("*#A"[l], d);
+		SELCALL_PutStatus(p, c); CHECK(c && SELCALL_Status(c) && p[0] == "*#A"[l] && p[1] == d);
+	}
+	CHECK(!SELCALL_StatusCode('B', '1') && !SELCALL_StatusCode('*', '0') && !SELCALL_StatusCode(0, '1'));
 	/* confirmations: no ring, not in the list, only for our own status */
 	T += 60000; const int Before = SELCALL_Count(); const char Status = SELCALL_Get(0)->Status;
 	CHECK(Send("101#102*5", 100) == 0 && SELCALL_Count() == Before && SELCALL_Get(0)->Status == Status);

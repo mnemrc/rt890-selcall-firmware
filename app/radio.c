@@ -297,8 +297,8 @@ void RADIO_StartRX(void)
 	BK4819_StartAudio();
 	if (!gFrequencyDetectMode) {
 		DTMF_ClearString();
-#if SELCALL_STATUS_CHANNELS
-		SELCALL_NoteHeard();
+#ifdef ENABLE_HEARD_TONE
+		gHeardFrequency = 0;	// the last tone may be of someone else
 #endif
 		DTMF_FSK_InitReceive(0);
 		VOX_Timer = 0;
