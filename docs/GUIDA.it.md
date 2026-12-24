@@ -120,10 +120,10 @@ ascolto. Su quei canali mostra anche l'ultimo stato inviato (prima del primo, il
 
 Con una sola frequenza sullo schermo, su quei canali la metà libera elenca le ultime due radio sentite: nome, ultimo stato e da quanto
 tempo. Conosce solo le radio che hanno chiamato o inviato uno stato da quando è accesa: una radio accesa ma muta non compare. Sugli
-altri canali mostra l'ultimo canale con un segnale, da quanto tempo, e da quanto la radio è accesa.
+altri canali resta vuota.
 
-Si può aggiungere una seconda lista di nove stati in `selcall_status.h`, con i nomi in `selcall_lists.h`. Su quei canali **\*** passa da una
-lista all'altra, e il nome di quella in uso prende il posto delle liste di scansione sotto la frequenza. La seconda si trasmette come `000#5` invece di `000*5`, così chi riceve vede sempre il testo giusto.
+Si possono aggiungere una seconda e una terza lista di nove stati in `selcall_status.h`, con i nomi in `selcall_lists.h`. Su quei canali **\*** passa da una
+lista all'altra, e il nome di quella in uso prende il posto delle liste di scansione sotto la frequenza. La seconda si trasmette come `000#5` invece di `000*5`, la terza come `000A5`, così chi riceve vede sempre il testo giusto.
 
 ### Ricevere
 
@@ -147,7 +147,7 @@ lo stato nella barra in alto diventa verde. Se nessuno conferma entro pochi seco
 - Ogni radio deve avere la propria voce in rubrica, e la rubrica deve essere uguale su tutte.
 - Non confermano: le chiamate senza stato, gli stati sentiti su altri canali e le radio lasciate nel menu.
 
-Altre radio possono confermare lo stato 5 della radio 101 trasmettendo `101#102*5`, o `101#102#5` per la seconda lista.
+Altre radio possono confermare lo stato 5 della radio 101 trasmettendo `101#102*5`, o `101#102#5` e `101#102A5` per la seconda e la terza lista.
 
 ### Stato di allarme
 
@@ -171,8 +171,12 @@ Per il subtono del canale in uso premi **\*** nel rilevatore. Il codice CTCSS o 
 Per ascoltare non serve: senza tono RX si sente tutto.
 
 Se compilata con `make ENABLE_HEARD_TONE=1`, la radio cerca il subtono anche durante la ricezione normale. Sui canali FM senza tono RX,
-dopo circa un secondo di segnale, il codice compare in verde al posto di `OFF` e ci resta finché non ne sente un altro. Lo mostra soltanto:
+dopo circa un secondo di segnale, il codice compare in verde al posto di `OFF` e ci resta fino al segnale successivo. Lo mostra soltanto:
 per trasmettere con quel tono, impostalo dal menu. Lo stesso codice DCS può avere due nomi, come `D023N` e `D047I`: compare quello con `N`.
+
+Serve anche a riconoscere le radio: dai a ciascuna un proprio tono CTCSS in trasmissione e un nome di cinque lettere in
+`helper/tone_names.h`, e al posto del tono compare il nome. Il canale non deve avere un tono RX, quindi si sentono anche tutti gli altri.
+Chi usa lo stesso tono prende lo stesso nome.
 
 ## Spettro
 

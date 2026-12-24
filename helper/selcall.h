@@ -1,6 +1,6 @@
 /* DTMF selective calling: hardware independent logic.
- * Frame: DDD*MMM (called*caller), or DDD*MMM*S with a status 1-9, or DDD*MMM#S with one of the second list. DDD = 000 calls everyone.
- * DDD#MMM*S and DDD#MMM#S: MMM confirms to DDD that it received that status. */
+ * Frame: DDD*MMM (called*caller), or DDD*MMM*S with a status 1-9, or DDD*MMM#S and DDD*MMMAS with one of the second and third list. DDD = 000 calls everyone.
+ * DDD#MMM*S (or #S, AS): MMM confirms to DDD that it received that status. */
 #ifndef SELCALL_H
 #define SELCALL_H
 
@@ -22,7 +22,7 @@ typedef struct {
 	uint32_t Time;
 	char From[SELCALL_CODE_LEN];
 	bool All;
-	char Status;	/* '1'-'9', 'A'-'I' = second list, 0 = none */
+	char Status;	/* '1'-'9', 'A'-'I' = second list, 'J'-'R' = third, 0 = none */
 } SelCall_Entry_t;
 
 /* Sets the own code. Unless it is 3 digits (and not 000) selective calling stays off. */
@@ -47,8 +47,12 @@ const char *SELCALL_Entry(uint8_t N, char *pCode);
 const char *SELCALL_Name(const char *pCode);
 /* Text of a status (selcall_status.h), SELCALL_STATUS_LEN characters. 0 if there is none. */
 const char *SELCALL_Status(char Code);
-/* '*' and '#' pick the first and the second list. 0 if there is no such status. */
+/* Status lists in selcall_status.h, 1-3 */
+uint8_t SELCALL_CountLists(void);
+/* '*', '#' and 'A' pick the first, second and third list. 0 if there is no such status. */
 char SELCALL_StatusCode(char Separator, char Digit);
+/* The opposite: writes separator and digit */
+void SELCALL_PutStatus(char *pOut, char Status);
 /* Status text while dialing DDD*S. 0 for any other input. */
 const char *SELCALL_InputStatus(const char *pInput, uint8_t Length);
 /* Fills in the SELCALL_ROGER_LEN frequencies (Hz) of this radio's own roger melody. False without an own code. */

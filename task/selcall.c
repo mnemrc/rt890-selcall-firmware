@@ -37,7 +37,14 @@ static bool bAlarm;
 
 static bool IsAlarm(char Status)
 {
-	return Status == '0' + SELCALL_ALARM_STATUS || Status == 'A' - 1 + SELCALL_ALARM_STATUS;
+	char Text[2];
+
+	if (!Status) {
+		return false;
+	}
+	SELCALL_PutStatus(Text, Status);
+
+	return Text[1] == '0' + SELCALL_ALARM_STATUS;
 }
 
 // 0 = silent
@@ -80,16 +87,20 @@ static uint8_t AnswerCount;
 
 #if SELCALL_STATUS_CHANNELS
 static char LastSent;	// last status sent, 0 = none
-static char HeardName[10];
-static uint32_t HeardTime;
+
+// The setting is 3 on a blank flash
+static uint8_t CurrentList(void)
+{
+	return gExtendedSettings.StatusList < SELCALL_CountLists() ? gExtendedSettings.StatusList : 0;
+}
 
 static const char *ListName(void)
 {
-	static const char Lists[2][SELCALL_STATUS_LEN + 1] = {
+	static const char Lists[3][SELCALL_STATUS_LEN + 1] = {
 #include "helper/selcall_lists.h"
 	};
 
-	return Lists[!gExtendedSettings.FirstStatusList];
+	return Lists[CurrentList()];
 }
 
 // The small font has no lower case
@@ -102,7 +113,7 @@ static void DrawUpper(uint8_t X, uint8_t Y, const char *pText, uint8_t Length)
 
 bool SELCALL_DrawListName(uint8_t X, uint8_t Y)
 {
-	if (!SELCALL_Status('A')) {
+	if (SELCALL_CountLists() == 1) {
 		return false;
 	}
 	gColorForeground = COLOR_GREEN;
@@ -134,14 +145,6 @@ void SELCALL_NoteSent(void)
 	}
 }
 
-void SELCALL_NoteHeard(void)
-{
-	for (uint8_t i = 0; i < sizeof(HeardName); i++) {
-		HeardName[i] = gVfoState[gCurrentVfo].Name[i];
-	}
-	HeardTime = gTimeSinceBoot;
-}
-
 static void DrawRow(uint8_t Y, const char *pLabel, const char *pText, const char *pTime)
 {
 	gColorForeground = COLOR_GREEN;
@@ -158,20 +161,6 @@ void SELCALL_DrawPanel(uint8_t Y)
 	uint8_t Index = 0;
 
 	if (!SELCALL_OnStatusChannel()) {
-		char Text[] = "nessuno    ";
-		char Time[] = "   ";
-
-		if (HeardTime) {
-			const bool bName = HeardName[0] > ' ' && HeardName[0] < 0x7F;
-
-			for (uint8_t i = 0; i < sizeof(HeardName); i++) {
-				Text[i] = bName ? HeardName[i] : "frequenza "[i];
-			}
-			SELCALL_FormatTime(Time, gTimeSinceBoot - HeardTime);
-		}
-		DrawRow(Y, "SENTITO ", Text, Time);
-		SELCALL_FormatTime(Time, gTimeSinceBoot);
-		DrawRow(Y - 19, "ACCESA  ", "           ", Time);
 		return;
 	}
 	for (uint8_t Row = 0; Row < 2; Row++) {
@@ -387,7 +376,6 @@ static void PrepareAck(void)
 static void SendAck(void)
 {
 	const char Status = AckCall[SELCALL_CODE_LEN];
-	const bool bSecond = Status >= 'A';
 	const uint8_t Roger = gSettings.RogerBeep;
 	const uint8_t Mode = gDTMF_Settings.Mode;
 	const bool bWasMissed = bMissed;
@@ -406,8 +394,7 @@ static void SendAck(void)
 		gDTMF_Input.String[SELCALL_CODE_LEN + 1 + i] = SELCALL_Own()[i];
 	}
 	gDTMF_Input.String[SELCALL_CODE_LEN] = '#';
-	gDTMF_Input.String[SELCALL_FRAME_LEN] = bSecond ? '#' : '*';
-	gDTMF_Input.String[SELCALL_FRAME_LEN + 1] = bSecond ? Status - 'A' + '1' : Status;
+	SELCALL_PutStatus(gDTMF_Input.String + SELCALL_FRAME_LEN, Status);
 	gDTMF_Input.Length = SELCALL_CALL_LEN;
 	gSettings.RogerBeep = 0;
 	gDTMF_Settings.Mode = DTMF_MODE_OFF;
@@ -578,10 +565,10 @@ static void DrawStatusDialog(const char *pTitle, uint8_t Length, const char *pSt
 
 void SELCALL_SwitchList(void)
 {
-	if (!SELCALL_Status('A')) {
+	if (SELCALL_CountLists() == 1) {
 		return;
 	}
-	gExtendedSettings.FirstStatusList ^= 1;
+	gExtendedSettings.StatusList = (CurrentList() + 1) % SELCALL_CountLists();
 	SETTINGS_SaveGlobals();
 	ForgetSent();
 	SELCALL_DrawStatus();
@@ -593,7 +580,7 @@ void SELCALL_SwitchList(void)
 void SELCALL_SendStatus(char Digit, bool bConfirmed)
 {
 	char Title[] = "Premi ancora 0:";
-	const char Separator = gExtendedSettings.FirstStatusList || !SELCALL_Status('A') ? '*' : '#';
+	const char Separator = "*#A"[CurrentList()];
 	const char *pStatus = SELCALL_Status(SELCALL_StatusCode(Separator, Digit));
 
 	// Only on a free channel: RX and incoming signals block it.

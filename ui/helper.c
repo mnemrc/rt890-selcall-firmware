@@ -512,6 +512,10 @@ void UI_DrawCss(uint8_t CodeType, uint16_t Code, uint8_t Encrypt, bool bMute, ui
 		gColorForeground = COLOR_GREEN;
 		CodeType = gHeardType;
 		Code = gHeardCode;
+		if (CodeType == CODE_TYPE_CTCSS && CSS_ToneName(Code)) {
+			UI_DrawSmallString(124, Y, CSS_ToneName(Code), 5);
+			return;
+		}
 	}
 #endif
 	switch (CodeType) {
@@ -662,6 +666,7 @@ void UI_DrawRxDBM(uint8_t Vfo, bool Clear)
 
 void UI_DrawRxSmeter (uint8_t Vfo, bool Clear)
 {
+#if !SELCALL_STATUS_CHANNELS	// else SELCALL_DrawPanel() uses this space
 	uint8_t Y;
 	if (gSettings.DualDisplay == 0) {
 		Y = 72 - (Vfo * 41);
@@ -671,6 +676,7 @@ void UI_DrawRxSmeter (uint8_t Vfo, bool Clear)
 
 	if (gSettings.DualDisplay == 0 && Clear)
 		UI_DrawSmallString(112, Y-16, "     ", 5);
+#endif
 }
 
 void UI_DrawChannel(uint16_t Channel, uint8_t Vfo)

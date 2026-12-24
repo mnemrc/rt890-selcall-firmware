@@ -112,7 +112,7 @@ bool SELCALL_Feed(char Digit, uint32_t Now)
 	}
 	LastDigit = Now;
 
-	if (StatusStep == 1 && (Digit == '*' || Digit == '#')) {
+	if (StatusStep == 1 && (Digit == '*' || Digit == '#' || Digit == 'A')) {
 		StatusStep = Digit;
 	} else {
 		if (StatusStep > 1 && SELCALL_StatusCode(StatusStep, Digit)) {
@@ -235,11 +235,18 @@ const char *SELCALL_Name(const char *pCode)
 	return Index < sizeof(Names) / sizeof(Names[0]) && Names[Index][0] ? Names[Index] : 0;
 }
 
-/* 9 texts, or 18 with a second list */
+/* 9 texts for each list, up to 3 lists */
 static const char Texts[][SELCALL_STATUS_LEN + 1] = {
 #include "selcall_status.h"
 };
-_Static_assert(sizeof(Texts) / sizeof(Texts[0]) == 9 || sizeof(Texts) / sizeof(Texts[0]) == 18, "selcall_status.h");
+_Static_assert(sizeof(Texts) / sizeof(Texts[0]) % 9 == 0 && sizeof(Texts) / sizeof(Texts[0]) <= 27, "selcall_status.h");
+
+static const char Separators[] = { '*', '#', 'A' };
+
+uint8_t SELCALL_CountLists(void)
+{
+	return sizeof(Texts) / sizeof(Texts[0]) / 9;
+}
 
 const char *SELCALL_Status(char Code)
 {
@@ -250,9 +257,21 @@ const char *SELCALL_Status(char Code)
 
 char SELCALL_StatusCode(char Separator, char Digit)
 {
-	const char Code = Separator == '#' ? Digit - '1' + 'A' : Digit;
+	for (uint8_t i = 0; i < SELCALL_CountLists(); i++) {
+		if (Separators[i] == Separator && Digit >= '1' && Digit <= '9') {
+			return i ? Digit - '1' + 'A' + (i - 1) * 9 : Digit;
+		}
+	}
 
-	return Digit >= '1' && Digit <= '9' && (Separator == '*' || Separator == '#') && SELCALL_Status(Code) ? Code : 0;
+	return 0;
+}
+
+void SELCALL_PutStatus(char *pOut, char Status)
+{
+	const uint8_t Index = Status < 'A' ? Status - '1' : Status - 'A' + 9;
+
+	pOut[0] = Separators[Index / 9];
+	pOut[1] = '1' + Index % 9;
 }
 
 const char *SELCALL_InputStatus(const char *pInput, uint8_t Length)
