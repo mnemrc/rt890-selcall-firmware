@@ -318,11 +318,13 @@ void UI_DrawStatusIcon(uint8_t X, UI_Icon_t Icon, bool bDraw, uint16_t Color)
 
 void UI_DrawRoger(void)
 {
+#if !SELCALL_STATUS_CHANNELS	// else SELCALL_DrawStatus() uses this space
 	gColorForeground = COLOR_FOREGROUND;
 	UI_DrawStatusIcon(28, ICON_BELL, gSettings.RogerBeep != 0, COLOR_FOREGROUND);
 	UI_DrawSmallString(40, 86, gSettings.RogerBeep == 0 ? "  " :
 							   gSettings.RogerBeep == 1 ? "1 " :
 							   gSettings.RogerBeep == 2 ? "2 " : "ID", 2);
+#endif
 }
 
 void UI_DrawVoltage(uint8_t Vfo)

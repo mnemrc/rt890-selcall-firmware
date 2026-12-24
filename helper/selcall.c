@@ -49,6 +49,11 @@ bool SELCALL_Enabled(void)
 	return bEnabled;
 }
 
+const char *SELCALL_Own(void)
+{
+	return Own;
+}
+
 static void Store(const char *pFrom, bool bAll, uint32_t Now)
 {
 	uint8_t i;

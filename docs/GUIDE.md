@@ -98,11 +98,14 @@ a plain call.
 
 ### One-key statuses
 
-Not in the released files: build with `make SELCALL_STATUS_CHANNEL=1` to use channel 1, or another number.
+Not in the released files: build with `make SELCALL_STATUS_CHANNELS=6` to use channels 1 to 6, or another number.
 
-On that channel, a short press on **1** to **9** transmits the status to everyone at once, without PTT. To type a channel number
+On those channels, a short press on **1** to **9** transmits the status to everyone at once, without PTT. To type a channel number
 there, press **0** first, then the three digits. If the channel is busy nothing is sent and you hear a low beep. The key lock
 prevents sending by accident.
+
+In this build the top bar shows the radio's own code, and a green **STAT** when the keys send statuses, in the place of the roger
+beep and dual watch icons.
 
 ### Receive
 
@@ -115,7 +118,7 @@ Other radios can call too, by sending `101*102` or `101*102*5` as plain DTMF.
 
 ### Your own roger melody
 
-Not in the released files: build with `make ENABLE_SELCALL_ROGER=1`. **Roger Beep** 1 then plays nine quick tones made from the radio's
+Not in the released files: build with `make ENABLE_SELCALL_ROGER=1`. **Roger Beep** 1 then plays six quick tones made from the radio's
 own code, so you can hear who has just talked. The tones sit halfway between the ZVEI ones, to keep real selective calling
 decoders from reacting.
 
