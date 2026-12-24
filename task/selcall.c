@@ -37,6 +37,7 @@ void SELCALL_NoteSent(void)
 
 	if (gDTMF_Input.Length == SELCALL_CALL_LEN && pFrame[3] == '*' && pFrame[7] == '*' && SELCALL_Status(pFrame[8])) {
 		LastSent = pFrame[8];
+		SELCALL_DrawStatus();
 	}
 }
 
@@ -72,9 +73,9 @@ void SELCALL_DrawRadios(uint8_t Y)
 		gColorForeground = COLOR_GREEN;
 		DrawUpper(3, Y - 4 - Row * 19, pName, SELCALL_NAME_LEN);
 		gColorForeground = COLOR_FOREGROUND;
-		UI_DrawString(53, Y - 8 - Row * 19, pStatus, 11);
+		UI_DrawString(53, Y + 7 - Row * 19, pStatus, 11);
 		gColorForeground = COLOR_GREY;
-		UI_DrawSmallString(142, Y - 4 - Row * 19, Line + 4, 3);
+		DrawUpper(142, Y - 4 - Row * 19, Line + 4, 3);
 	}
 	gColorForeground = COLOR_FOREGROUND;
 }
