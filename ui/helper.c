@@ -1137,6 +1137,14 @@ void UI_DrawScan(void)
 #ifdef ENABLE_SCANLIST_DISPLAY
 void UI_DrawScanLists(uint8_t Vfo)
 {
+#if SELCALL_STATUS_CHANNELS
+	const uint8_t Y = Vfo ? 2 : 43;
+
+	DISPLAY_Fill(20, 120, Y, Y + 7, COLOR_BACKGROUND);
+	if (Vfo == gSettings.CurrentVfo && SELCALL_OnStatusChannel() && SELCALL_DrawListName(26, Y)) {
+		return;
+	}
+#endif
 	gColorForeground = COLOR_GREY;
 	for (uint8_t i = 0; i < 8; i++) {
 		gShortString[0] = (((gVfoState[Vfo].IsInscanList >> i) & 1 ) ? (49 + i) : '-');

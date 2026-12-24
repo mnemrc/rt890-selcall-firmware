@@ -123,7 +123,7 @@ tempo. Conosce solo le radio che hanno chiamato o inviato uno stato da quando è
 altri canali mostra l'ultimo canale con un segnale, da quanto tempo, e da quanto la radio è accesa.
 
 Si può aggiungere una seconda lista di nove stati in `selcall_status.h`, con i nomi in `selcall_lists.h`. Su quei canali **\*** passa da una
-lista all'altra. La seconda si trasmette come `000#5` invece di `000*5`, così chi riceve vede sempre il testo giusto.
+lista all'altra, e il nome di quella in uso prende il posto delle liste di scansione sotto la frequenza. La seconda si trasmette come `000#5` invece di `000*5`, così chi riceve vede sempre il testo giusto.
 
 ### Ricevere
 

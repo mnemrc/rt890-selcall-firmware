@@ -26,6 +26,8 @@ void SELCALL_NoteHeard(void);
 // Single display. Status channels: the last two radios heard, with their last status and its age.
 // Other channels: the last channel with a signal, and how long the radio has been on. Y = top line of the free half.
 void SELCALL_DrawPanel(uint8_t Y);
+// Name of the status list in use. False if there is only one.
+bool SELCALL_DrawListName(uint8_t X, uint8_t Y);
 // Next status list, if there are two
 void SELCALL_SwitchList(void);
 // The status on screen waiting for the second press, 0 = none. Whatever replaces the dialog must clear it.
