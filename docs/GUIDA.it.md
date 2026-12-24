@@ -108,7 +108,7 @@ ricorda anche da spenta. Gli altri vedono il nome di chi ha in mano la radio. Du
 
 ### Stati con un tasto
 
-Non è nei file già pronti: compila con `make SELCALL_STATUS_CHANNELS=6` per usare i canali da 1 a 6, o un altro numero.
+Non è nei file già pronti: compila con `make SELCALL_STATUS_CHANNELS=6 ENABLE_SPECTRUM_PRESETS=0` per usare i canali da 1 a 6, o un altro numero.
 
 Su quei canali, premendo breve da **1** a **9** vedi lo stato. Ripremi lo stesso tasto entro 5 secondi per inviarlo a tutti, senza PTT.
 Qualsiasi altro tasto annulla. Per scrivere lì un numero di
