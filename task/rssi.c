@@ -107,6 +107,9 @@ static void CheckRSSI(void)
 		if (gVfoInfo[gCurrentVfo].CodeType == CODE_TYPE_OFF && gMainVfo->gModulationType == 0 && !gMonitorMode
 				&& CSS_ReadTone(gMainVfo->RX.Frequency)) {
 			UI_DrawCss(CODE_TYPE_OFF, 0, gMainVfo->Encrypt, gMainVfo->bMuteEnabled, gCurrentVfo);
+#if SELCALL_STATUS_CHANNELS
+			SELCALL_NoteVoice();
+#endif
 		}
 #endif
 		RSSI = BK4819_GetRSSI();

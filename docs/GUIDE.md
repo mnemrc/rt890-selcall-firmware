@@ -115,8 +115,8 @@ In this build the top bar shows the radio's own code and name on every channel, 
 those channels it also shows the last status sent (the name of the status list in green before the first one), in the place of VOX and voltage.
 
 With a single frequency on screen, the free half lists the last two radios heard on those channels: name, last status and how long ago.
-It only knows radios that called or sent a status since power on: a radio that is on but silent is not listed. While fewer than two radios
-have been heard, and always on the other channels, it shows what was heard on this frequency:
+It only knows radios that called, sent a status or were recognized by their tone since power on: a radio that is on but silent is not listed. On the other channels
+it shows what was heard on this frequency:
 
 - `TONE`: tone of the channel, or of the last signal if built with `ENABLE_HEARD_TONE=1`, and how long ago the last signal came.
 - `DTMF`: last digits received. Before the first ones, `SIGNALS`: how many, and the strongest in dBm.

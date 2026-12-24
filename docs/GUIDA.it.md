@@ -119,8 +119,8 @@ In questa versione la barra in alto mostra su ogni canale il codice e il nome de
 ascolto. Su quei canali mostra anche l'ultimo stato inviato (prima del primo, il nome della lista di stati in verde), al posto di VOX e tensione.
 
 Con una sola frequenza sullo schermo, su quei canali la metà libera elenca le ultime due radio sentite: nome, ultimo stato e da quanto
-tempo. Conosce solo le radio che hanno chiamato o inviato uno stato da quando è accesa: una radio accesa ma muta non compare. Finché le
-radio sentite sono meno di due, e sempre sugli altri canali, mostra cosa è arrivato su questa frequenza:
+tempo. Conosce solo le radio che hanno chiamato, inviato uno stato o sono state riconosciute dal tono da quando è accesa: una radio accesa ma muta non compare. Sugli altri
+canali mostra cosa è arrivato su questa frequenza:
 
 - `TONO`: il tono del canale, o quello dell'ultimo segnale se compilata con `ENABLE_HEARD_TONE=1`, e da quanto è arrivato l'ultimo segnale.
 - `DTMF`: le ultime cifre ricevute. Finché non ne arrivano, `SEGNALI`: quanti, e il più forte in dBm.
