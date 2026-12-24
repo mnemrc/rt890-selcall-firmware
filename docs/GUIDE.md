@@ -105,8 +105,9 @@ everyone, without PTT. Any other key cancels. To type a channel number
 there, press **0** first, then the three digits. If the channel is busy nothing is sent and you hear a low beep. The key lock
 prevents sending by accident.
 
-In this build the top bar shows the radio's own code, and a green **STAT** when the keys send statuses, in the place of the roger
-beep and dual watch icons.
+In this build the top bar shows the radio's own code in the corner and then the last status sent, in the place of the roger beep and
+dual watch icons. Before the first one, a green **STAT** marks the channels where the keys send statuses. On other channels the last
+status is grey.
 
 ### Receive
 

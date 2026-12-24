@@ -22,7 +22,7 @@
 void LOCK_Toggle(void)
 {
 	gSettings.Lock ^= 1;
-	UI_DrawStatusIcon(4, ICON_LOCK, gSettings.Lock, COLOR_FOREGROUND);
+	UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, gSettings.Lock, COLOR_FOREGROUND);
 	SETTINGS_SaveGlobals();
 }
 

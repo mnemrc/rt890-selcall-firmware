@@ -37,9 +37,9 @@ void DrawStatusBar(void)
 	#endif
 
 	if (gSettings.DtmfState == DTMF_STATE_STUNNED) {
-		UI_DrawStatusIcon(4, ICON_LOCK, true, COLOR_RED);
+		UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, true, COLOR_RED);
 	} else {
-		UI_DrawStatusIcon(4, ICON_LOCK, gSettings.Lock, COLOR_FOREGROUND);
+		UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, gSettings.Lock, COLOR_FOREGROUND);
 	}
 
 #if !SELCALL_STATUS_CHANNELS

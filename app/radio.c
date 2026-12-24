@@ -567,6 +567,9 @@ void RADIO_StartTX(bool bUseMic)
 			} else {
 #ifdef ENABLE_SELCALL
 				gDTMF_Input.Length = SELCALL_BuildCall(gDTMF_Input.String, gDTMF_Input.Length, sizeof(gDTMF_Input.String));
+#if SELCALL_STATUS_CHANNELS
+				SELCALL_NoteSent();
+#endif
 #endif
 				DTMF_PlayContact(&gDTMF_Input);
 				DTMF_ResetString();
