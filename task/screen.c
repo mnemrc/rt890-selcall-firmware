@@ -21,12 +21,16 @@
 #include "radio/data.h"
 #include "radio/scheduler.h"
 #include "task/screen.h"
+#include "task/selcall.h"
 #include "ui/main.h"
 
 void Task_UpdateScreen(void)
 {
 	if (VOX_Timer == 0 && gRedrawScreen) {
 		gRedrawScreen = false;
+#if SELCALL_STATUS_CHANNELS
+		gSelCallStatus = 0;
+#endif
 		if (!DATA_WasDataReceived()) {
 			if (gScreenMode == SCREEN_MAIN && !gReceptionMode) {
 				UI_DrawMain(true);

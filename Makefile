@@ -31,7 +31,7 @@ ENABLE_VOICE_PROMPT		?= 0
 ENABLE_MULTIBOOT		?= 0
 # DTMF selective calling (DDD*MMM), see helper/selcall.h
 ENABLE_SELCALL			?= 1
-# On channels 1 to N keys 1-9 send that status to everyone at once, and 0 starts a channel number. 0 = off
+# On channels 1 to N keys 1-9, pressed twice, send that status to everyone, and 0 starts a channel number. 0 = off
 SELCALL_STATUS_CHANNELS		?= 0
 # Roger beep 1 becomes a six-tone melody made from the radio's own code
 ENABLE_SELCALL_ROGER		?= 0

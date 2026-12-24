@@ -97,8 +97,10 @@ static void MAIN_KeyHandler(KEY_t Key)
 #if SELCALL_STATUS_CHANNELS
 	static bool bChannelInput;	// 0 was pressed: the next digits are a channel number
 	const bool bWasChannelInput = bChannelInput;
+	const char Shown = VOX_Timer ? gSelCallStatus : 0;
 
 	bChannelInput = false;
+	gSelCallStatus = 0;
 #endif
 
 	VOX_Timer = 0;
@@ -121,7 +123,7 @@ static void MAIN_KeyHandler(KEY_t Key)
 #if SELCALL_STATUS_CHANNELS
 			if (SELCALL_OnStatusChannel() && !gFrequencyReverse && gInputBoxWriteIndex == 0 && !bWasChannelInput) {
 				if (Key != KEY_0) {
-					SELCALL_SendStatus('0' + Key);
+					SELCALL_SendStatus('0' + Key, Shown == '0' + Key);
 					break;
 				}
 				bChannelInput = true;
@@ -384,6 +386,9 @@ static void HandlerShort(KEY_t Key)
 
 static void HandlerLong(KEY_t Key)
 {
+#if SELCALL_STATUS_CHANNELS
+	gSelCallStatus = 0;
+#endif
 	if (gSettings.bEnableDisplay && gEnableBlink) {
 		SCREEN_TurnOn();
 		BEEP_Play(740, 2, 100);
