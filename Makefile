@@ -35,6 +35,12 @@ ENABLE_SELCALL			?= 1
 SELCALL_STATUS_CHANNELS		?= 0
 # Roger beep 1 becomes a six-tone melody made from the radio's own code
 ENABLE_SELCALL_ROGER		?= 0
+# Radios on a status channel confirm the statuses they receive, by themselves and in turn. Needs SELCALL_STATUS_CHANNELS
+ENABLE_SELCALL_ACK		?= 0
+# This status (1-9, in both lists) sounds a siren on the radios that receive it, until a key is pressed. 0 = off
+SELCALL_ALARM_STATUS		?= 0
+# Shows the CTCSS or DCS code of the signal in place of OFF, on channels without one
+ENABLE_HEARD_TONE		?= 0
 # Light theme and its menu entry - 0.1 kB. When 0 the radio always uses the dark theme.
 ENABLE_LIGHT_THEME		?= 0
 # Space saving options
@@ -251,6 +257,17 @@ ifeq ($(PCB_VER_2_1),1)
 endif
 ifeq ($(ENABLE_SELCALL),1)
 	CFLAGS += -DENABLE_SELCALL -DSELCALL_STATUS_CHANNELS=$(SELCALL_STATUS_CHANNELS)
+endif
+ifeq ($(ENABLE_SELCALL),1)
+	CFLAGS += -DSELCALL_ALARM_STATUS=$(SELCALL_ALARM_STATUS)
+ifeq ($(ENABLE_SELCALL_ACK),1)
+ifneq ($(SELCALL_STATUS_CHANNELS),0)
+	CFLAGS += -DENABLE_SELCALL_ACK
+endif
+endif
+endif
+ifeq ($(ENABLE_HEARD_TONE),1)
+	CFLAGS += -DENABLE_HEARD_TONE
 endif
 ifeq ($(ENABLE_SELCALL)$(ENABLE_SELCALL_ROGER),11)
 	CFLAGS += -DENABLE_SELCALL_ROGER

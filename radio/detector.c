@@ -138,32 +138,18 @@ static void StopDetect(void)
 
 static bool GetDcsCode(uint32_t Golay)
 {
-	uint8_t i;
-	uint8_t j;
+	const uint16_t Code = CSS_FindDcs(Golay);
 
-	for (i = 0; i < 23; i++) {
-		for (j = 0; j < 106; j++) {
-			uint16_t Code = DCS_GetOption(j);
-
-			if (CSS_CalculateGolay(Code + 0x800) == Golay) {
-				gVfoState[gSettings.CurrentVfo].RX.CodeType = CODE_TYPE_DCS_N;
-				gVfoState[gSettings.CurrentVfo].RX.Code = Code;
-				gVfoState[gSettings.CurrentVfo].TX.CodeType = CODE_TYPE_DCS_N;
-				gVfoState[gSettings.CurrentVfo].TX.Code = Code;
-				UI_DrawDcsCodeN(Code);
-
-				return true;
-			}
-		}
-		if (Golay & 0x400000U) {
-			Golay = (Golay << 1) | 1;
-		} else {
-			Golay <<= 1;
-		}
-		Golay &= 0x7FFFFFU;
+	if (!Code) {
+		return false;
 	}
+	gVfoState[gSettings.CurrentVfo].RX.CodeType = CODE_TYPE_DCS_N;
+	gVfoState[gSettings.CurrentVfo].RX.Code = Code;
+	gVfoState[gSettings.CurrentVfo].TX.CodeType = CODE_TYPE_DCS_N;
+	gVfoState[gSettings.CurrentVfo].TX.Code = Code;
+	UI_DrawDcsCodeN(Code);
 
-	return false;
+	return true;
 }
 
 static void MuteCtcssScan(void)

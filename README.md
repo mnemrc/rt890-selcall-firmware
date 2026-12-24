@@ -20,6 +20,7 @@ selective calling with a phonebook, and a cleaner screen.
 | Boot, channels, settings and calibration kept | an earlier build without the new look, on one radio (PCB 2.0) |
 | New look | on a PC only |
 | Selective calling | tested on a PC, not yet between two radios |
+| Confirmations, alarm status, heard tone | tested on a PC only |
 
 ## What this version adds
 
@@ -89,6 +90,9 @@ texts in [helper/selcall_status.h](helper/selcall_status.h).
 | `ENABLE_SELCALL` | 1 | Selective calling |
 | `SELCALL_STATUS_CHANNELS` | 0 | On channels 1 to N, keys 1-9, pressed twice, send that status to everyone, see the [guide](docs/GUIDE.md#one-key-statuses). It only fits with `ENABLE_SPECTRUM_PRESETS=0` |
 | `ENABLE_SELCALL_ROGER` | 0 | Roger beep 1 becomes a six-tone melody made from the radio's own code, different on every radio |
+| `ENABLE_SELCALL_ACK` | 0 | Radios confirm the statuses they receive. **They transmit by themselves**, see the [guide](docs/GUIDE.md#confirmations). Needs `SELCALL_STATUS_CHANNELS`, and to fit also `ENABLE_FM_RADIO=0` |
+| `SELCALL_ALARM_STATUS` | 0 | Number of the status, in both lists, that sounds a siren until a key is pressed, see the [guide](docs/GUIDE.md#alarm-status) |
+| `ENABLE_HEARD_TONE` | 0 | Shows the CTCSS or DCS code of the signal on channels without one, see the [guide](docs/GUIDE.md#finding-a-frequency-or-a-tone) |
 | `ENABLE_NOAA` | 0 | NOAA weather channels. They only just fit with the other defaults |
 | `ENABLE_VOICE_PROMPT` | 0 | Voice prompts |
 | `ENABLE_LIGHT_THEME` | 0 | Light theme and its menu entry |

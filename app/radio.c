@@ -113,6 +113,11 @@ static void TuneCurrentVfo(void)
 	} else {
 		CSS_SetStandardCode(gVfoInfo[gCurrentVfo].CodeType, gCode, gMainVfo->Encrypt, gMainVfo->bIsNarrow);
 	}
+#ifdef ENABLE_HEARD_TONE
+	if (gVfoInfo[gCurrentVfo].CodeType == CODE_TYPE_OFF && !gMainVfo->bMuteEnabled) {
+		BK4819_WriteRegister(0x51, 0x0300);	// lets Task_CheckRSSI() measure the tone of the signal
+	}
+#endif
 	BK4819_SetSquelchMode();
 	BK4819_SetSquelchGlitch(gMainVfo->bIsNarrow);
 	BK4819_SetSquelchNoise(gMainVfo->bIsNarrow);
@@ -521,6 +526,7 @@ void RADIO_SaveCurrentVfo(void)
 
 void RADIO_StartTX(bool bUseMic)
 {
+	(void)SELCALL_KeyPressed();
 	// Single gate for every transmission (PTT, VOX, alarm, tone, ...).
 	// Alarms and tones keep sounding locally until a key is pressed.
 	if (gSettings.bTxLock) {

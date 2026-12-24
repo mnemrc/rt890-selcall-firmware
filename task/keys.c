@@ -36,9 +36,7 @@
 	#include "task/noaa.h"
 #endif
 #include "task/screen.h"
-#ifdef ENABLE_SELCALL
-	#include "task/selcall.h"
-#endif
+#include "task/selcall.h"
 #include "ui/dialog.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
@@ -361,6 +359,9 @@ static void MAIN_KeyHandler(KEY_t Key)
 
 static void HandlerShort(KEY_t Key)
 {
+	if (SELCALL_KeyPressed()) {
+		return;
+	}
 	if (gFlashlightMode) {
 		FLASHLIGHT_Toggle();
 		return;
@@ -391,6 +392,9 @@ static void HandlerShort(KEY_t Key)
 
 static void HandlerLong(KEY_t Key)
 {
+	if (SELCALL_KeyPressed()) {
+		return;
+	}
 #if SELCALL_STATUS_CHANNELS
 	gSelCallStatus = 0;
 #endif

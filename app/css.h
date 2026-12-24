@@ -33,6 +33,16 @@ void CSS_SetStandardCode(uint8_t CodeType, uint16_t Code, uint8_t Encrypt, bool 
 uint16_t CSS_ConvertCode(uint16_t Code);
 uint16_t CTCSS_GetOption(uint8_t Index);
 uint16_t DCS_GetOption(uint8_t Index);
+// Code of a received 23 bit word, in any rotation. 0 if there is none.
+uint16_t CSS_FindDcs(uint32_t Golay);
+#ifdef ENABLE_HEARD_TONE
+// Tone of the signal being received, and the frequency it was heard on. Type is CODE_TYPE_OFF before the first one.
+extern uint8_t gHeardType;
+extern uint16_t gHeardCode;
+extern uint32_t gHeardFrequency;
+// While receiving. True when a new tone was heard twice in a row.
+bool CSS_ReadTone(uint32_t Frequency);
+#endif
 
 #endif
 

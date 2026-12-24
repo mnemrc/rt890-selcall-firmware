@@ -81,6 +81,16 @@ int main(void)
 	T += 60000; CHECK(Send("101*106*C", 100) == 1 && SELCALL_Get(0)->Status == 0);	/* not a digit */
 	T += 60000; CHECK(Send("101*106#0", 100) == 1 && SELCALL_Get(0)->Status == 0);
 	memcpy(b, "102#5---------", 14); CHECK(SELCALL_BuildCall(b, 5, 14) == (Two ? 9 : 5) && !memcmp(b, Two ? "102*101#5" : "102#5----", 9));
+	/* confirmations: no ring, not in the list, only for our own status */
+	T += 60000; const int Before = SELCALL_Count(); const char Status = SELCALL_Get(0)->Status;
+	CHECK(Send("101#102*5", 100) == 0 && SELCALL_Count() == Before && SELCALL_Get(0)->Status == Status);
+	CHECK(!SELCALL_TakeAck(0) && !SELCALL_TakeAck('4'));
+	const char *a = SELCALL_TakeAck('5'); CHECK(a && !memcmp(a, "102", 3) && !SELCALL_TakeAck('5'));
+	CHECK(Send("101#103*5", 100) == 0 && (a = SELCALL_TakeAck('5')) && !memcmp(a, "103", 3));	/* the next one right after */
+	T += 60000; CHECK(Send("102#103*5", 100) == 0 && !SELCALL_TakeAck('5'));	/* for others */
+	T += 60000; CHECK(Send("101#101*5", 100) == 0 && !SELCALL_TakeAck('5'));
+	T += 60000; CHECK(Send("101#102#5", 100) == 0 && !SELCALL_TakeAck('5') && !SELCALL_TakeAck('E') == !Two);
+	T += 60000; CHECK(Send("101#102*5", 100) == 0 && Send("101*102*3", 100) == 1 && SELCALL_Get(0)->Status == '3' && SELCALL_TakeAck('5'));
 	char u[4] = ""; int Users = 0;
 	for (const char *n; (n = SELCALL_Entry(Users, u)); Users++) CHECK(strlen(n) == SELCALL_NAME_LEN && SELCALL_Name(u) == n);	/* menu list = phonebook */
 	CHECK(Users > 0 && !SELCALL_Name("199") && !SELCALL_Name("100"));

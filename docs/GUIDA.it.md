@@ -131,7 +131,31 @@ La radio suona quando chi chiama rilascia il PTT, anche con il beep tasti spento
 Poi il codice resta in verde nella barra in alto, al posto dell'icona VOX, finché non apri **Chiamate** o trasmetti.
 **Chiamate** mostra le ultime 8: premi ancora per andare indietro. La lista si azzera allo spegnimento.
 
-Non c'è conferma: se si perde una cifra, si perde la chiamata. Se manca la prima cifra, alza **Ritardo DTMF**.
+Senza le [conferme](#conferme), se si perde una cifra si perde la chiamata e nessuno lo sa. Se manca la prima cifra, alza **Ritardo DTMF**.
+
+### Conferme
+
+Non sono nei file già pronti: compila con `make SELCALL_STATUS_CHANNELS=6 ENABLE_SELCALL_ACK=1 ENABLE_SPECTRUM_PRESETS=0 ENABLE_FM_RADIO=0`.
+
+La radio che riceve uno stato su un canale degli stati lo conferma. Chi l'ha mandato vede **Ricevuto da:** con al massimo quattro nomi, e
+lo stato nella barra in alto diventa verde. Se nessuno conferma entro pochi secondi di canale libero, compare **Nessuna risposta**.
+
+- **La radio trasmette da sola**, per circa due secondi, a microfono spento, anche con i tasti bloccati. Il blocco trasmissione lo impedisce.
+- Vuol dire che la radio ha ricevuto lo stato, non che qualcuno l'ha letto.
+- Le radio rispondono nell'ordine della rubrica e aspettano se il canale è occupato. Due radio che non si sentono fra loro possono
+  rispondere insieme, e le due conferme possono perdersi.
+- Ogni radio deve avere la propria voce in rubrica, e la rubrica deve essere uguale su tutte.
+- Non confermano: le chiamate senza stato, gli stati sentiti su altri canali e le radio lasciate nel menu.
+
+Altre radio possono confermare lo stato 5 della radio 101 trasmettendo `101#102*5`, o `101#102#5` per la seconda lista.
+
+### Stato di allarme
+
+Non è nei file già pronti: compila con `make SELCALL_ALARM_STATUS=8` per usare lo stato 8, "Serve aiuto", o un altro numero.
+
+Sulle radio che lo ricevono suona una sirena finché non si preme un tasto qualsiasi, anche con i tasti bloccati. Quel tasto non fa
+altro. Anche il PTT la ferma, e trasmette. La sirena tace mentre qualcuno parla, e il nome di chi chiama è in rosso. Parte dalla schermata
+principale: una radio lasciata nel menu la suona quando si esce dal menu.
 
 ### Un roger beep per ogni radio
 
@@ -145,6 +169,10 @@ Apri **Rileva freq** (Freq Detect) e trasmetti da vicino. **#** passa da VHF a U
 
 Per il subtono del canale in uso premi **\*** nel rilevatore. Il codice CTCSS o DCS appare mentre qualcuno trasmette.
 Per ascoltare non serve: senza tono RX si sente tutto.
+
+Se compilata con `make ENABLE_HEARD_TONE=1`, la radio cerca il subtono anche durante la ricezione normale. Sui canali FM senza tono RX,
+dopo circa un secondo di segnale, il codice compare in verde al posto di `OFF` e ci resta finché non ne sente un altro. Lo mostra soltanto:
+per trasmettere con quel tono, impostalo dal menu. Lo stesso codice DCS può avere due nomi, come `D023N` e `D047I`: compare quello con `N`.
 
 ## Spettro
 

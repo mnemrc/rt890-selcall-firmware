@@ -28,6 +28,7 @@
 #include "radio/settings.h"
 #include "task/alarm.h"
 #include "task/keyaction.h"
+#include "task/selcall.h"
 #include "task/sidekeys.h"
 
 void Task_CheckSideKeys(void)
@@ -62,7 +63,7 @@ void Task_CheckSideKeys(void)
 		KEY_Side2Counter = 0;
 	}
 
-	if (gSlot >= 4) {
+	if (gSlot >= 4 || SELCALL_KeyPressed()) {
 		return;
 	}
 
