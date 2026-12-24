@@ -15,7 +15,7 @@
 #define SELCALL_LINE_LEN	14
 #define SELCALL_NAME_LEN	8
 #define SELCALL_STATUS_LEN	14
-#define SELCALL_ROGER_LEN	9
+#define SELCALL_ROGER_LEN	6
 
 typedef struct {
 	uint32_t Time;
@@ -27,6 +27,8 @@ typedef struct {
 /* Sets the own code. Unless it is 3 digits (and not 000) selective calling stays off. */
 bool SELCALL_SetOwn(const char *pCode, uint8_t Length);
 bool SELCALL_Enabled(void);
+/* SELCALL_CODE_LEN digits, no terminator */
+const char *SELCALL_Own(void);
 /* One decoded digit. True when it completes a call addressed to this radio. */
 bool SELCALL_Feed(char Digit, uint32_t Now);
 /* Turns DDD into DDD*MMM and DDD*S into DDD*MMM*S, leaves the rest alone. Returns the new length. */

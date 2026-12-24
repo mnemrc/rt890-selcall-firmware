@@ -31,9 +31,9 @@ ENABLE_VOICE_PROMPT		?= 0
 ENABLE_MULTIBOOT		?= 0
 # DTMF selective calling (DDD*MMM), see helper/selcall.h
 ENABLE_SELCALL			?= 1
-# Channel (1-999) where keys 1-9 send that status to everyone at once, and 0 starts a channel number. 0 = off
-SELCALL_STATUS_CHANNEL		?= 0
-# Roger beep 1 becomes a nine-tone melody made from the radio's own code
+# On channels 1 to N keys 1-9 send that status to everyone at once, and 0 starts a channel number. 0 = off
+SELCALL_STATUS_CHANNELS		?= 0
+# Roger beep 1 becomes a six-tone melody made from the radio's own code
 ENABLE_SELCALL_ROGER		?= 0
 # Light theme and its menu entry - 0.1 kB. When 0 the radio always uses the dark theme.
 ENABLE_LIGHT_THEME		?= 0
@@ -250,7 +250,7 @@ ifeq ($(PCB_VER_2_1),1)
 	CFLAGS += -DPCB_VER_2_1
 endif
 ifeq ($(ENABLE_SELCALL),1)
-	CFLAGS += -DENABLE_SELCALL -DSELCALL_STATUS_CHANNEL=$(SELCALL_STATUS_CHANNEL)
+	CFLAGS += -DENABLE_SELCALL -DSELCALL_STATUS_CHANNELS=$(SELCALL_STATUS_CHANNELS)
 endif
 ifeq ($(ENABLE_SELCALL)$(ENABLE_SELCALL_ROGER),11)
 	CFLAGS += -DENABLE_SELCALL_ROGER

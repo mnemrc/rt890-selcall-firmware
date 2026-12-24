@@ -17,6 +17,7 @@
 #include "app/radio.h"
 #include "misc.h"
 #include "radio/settings.h"
+#include "task/selcall.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
 #include "ui/vfo.h"
@@ -92,5 +93,8 @@ void UI_DrawVfo(uint8_t Vfo)
 	}
 
 	DrawBandwidth(gVfoState[Vfo].bIsNarrow, Vfo);
+#if SELCALL_STATUS_CHANNELS
+	SELCALL_DrawStatus();	// the channel may have changed
+#endif
 }
 

@@ -94,7 +94,7 @@ static void VFO_AppendDigit(char Digit)
 static void MAIN_KeyHandler(KEY_t Key)
 {
 	uint8_t Vfo = 1;
-#if SELCALL_STATUS_CHANNEL
+#if SELCALL_STATUS_CHANNELS
 	static bool bChannelInput;	// 0 was pressed: the next digits are a channel number
 	const bool bWasChannelInput = bChannelInput;
 
@@ -118,9 +118,8 @@ static void MAIN_KeyHandler(KEY_t Key)
 				FM_AppendDigit(Key);
 			} else
 #endif
-#if SELCALL_STATUS_CHANNEL
-			if (WORKMODE(gSettings.CurrentVfo) && !gFrequencyReverse && gInputBoxWriteIndex == 0 && !bWasChannelInput
-					&& gSettings.VfoChNo[gSettings.CurrentVfo] == SELCALL_STATUS_CHANNEL - 1) {
+#if SELCALL_STATUS_CHANNELS
+			if (SELCALL_OnStatusChannel() && !gFrequencyReverse && gInputBoxWriteIndex == 0 && !bWasChannelInput) {
 				if (Key != KEY_0) {
 					SELCALL_SendStatus('0' + Key);
 					break;
@@ -231,7 +230,7 @@ static void MAIN_KeyHandler(KEY_t Key)
 		break;
 
 	case KEY_EXIT:
-#if SELCALL_STATUS_CHANNEL
+#if SELCALL_STATUS_CHANNELS
 		if (bWasChannelInput && gInputBoxWriteIndex == 0) {
 			RADIO_DrawWorkMode();
 			BEEP_Play(440, 4, 80);

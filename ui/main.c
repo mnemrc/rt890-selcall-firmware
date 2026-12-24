@@ -42,7 +42,9 @@ void DrawStatusBar(void)
 		UI_DrawStatusIcon(4, ICON_LOCK, gSettings.Lock, COLOR_FOREGROUND);
 	}
 
+#if !SELCALL_STATUS_CHANNELS
 	UI_DrawStatusIcon(56, ICON_DUAL_WATCH, gSettings.DualStandby, COLOR_FOREGROUND);
+#endif
 #ifdef ENABLE_SELCALL
 	SELCALL_DrawStatus();
 #else

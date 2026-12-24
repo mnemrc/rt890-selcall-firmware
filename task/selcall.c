@@ -19,11 +19,20 @@ static bool bMissed;
 
 void SELCALL_DrawStatus(void)
 {
+#if SELCALL_STATUS_CHANNELS
+	if (SELCALL_Enabled()) {
+		gColorForeground = COLOR_FOREGROUND;
+		UI_DrawSmallString(24, 86, SELCALL_Own(), SELCALL_CODE_LEN);
+		gColorForeground = COLOR_GREEN;
+		UI_DrawSmallString(47, 86, SELCALL_OnStatusChannel() ? "STAT " : "     ", 5);
+	}
+#endif
 	UI_DrawStatusIcon(80, ICON_VOX, gSettings.Vox && !bMissed, COLOR_FOREGROUND);
 	if (bMissed) {
 		gColorForeground = COLOR_GREEN;
 		UI_DrawSmallString(82, 86, SELCALL_Get(0)->From, SELCALL_CODE_LEN);
 	}
+	gColorForeground = COLOR_FOREGROUND;
 }
 
 void SELCALL_ClearMissed(void)
@@ -96,7 +105,13 @@ void SELCALL_ShowList(void)
 	Show(ListIndex);
 }
 
-#if SELCALL_STATUS_CHANNEL
+#if SELCALL_STATUS_CHANNELS
+bool SELCALL_OnStatusChannel(void)
+{
+	return SELCALL_Enabled() && WORKMODE(gSettings.CurrentVfo)
+		&& gSettings.VfoChNo[gSettings.CurrentVfo] < SELCALL_STATUS_CHANNELS;
+}
+
 void SELCALL_SendStatus(char Digit)
 {
 	const char *pStatus = SELCALL_Status(Digit);

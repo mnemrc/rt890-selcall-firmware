@@ -87,8 +87,8 @@ texts in [helper/selcall_status.h](helper/selcall_status.h).
 | Option | Default | Effect |
 |---|---|---|
 | `ENABLE_SELCALL` | 1 | Selective calling |
-| `SELCALL_STATUS_CHANNEL` | 0 | A channel where keys 1-9 send that status to everyone at once, see the [guide](docs/GUIDE.md#one-key-statuses) |
-| `ENABLE_SELCALL_ROGER` | 0 | Roger beep 1 becomes a nine-tone melody made from the radio's own code, different on every radio |
+| `SELCALL_STATUS_CHANNELS` | 0 | On channels 1 to N, keys 1-9 send that status to everyone at once, see the [guide](docs/GUIDE.md#one-key-statuses) |
+| `ENABLE_SELCALL_ROGER` | 0 | Roger beep 1 becomes a six-tone melody made from the radio's own code, different on every radio |
 | `ENABLE_NOAA` | 0 | NOAA weather channels. They only just fit with the other defaults |
 | `ENABLE_VOICE_PROMPT` | 0 | Voice prompts |
 | `ENABLE_LIGHT_THEME` | 0 | Light theme and its menu entry |

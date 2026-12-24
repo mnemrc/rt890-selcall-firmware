@@ -102,11 +102,14 @@ mostrano una chiamata normale.
 
 ### Stati con un tasto
 
-Non è nei file già pronti: compila con `make SELCALL_STATUS_CHANNEL=1` per usare il canale 1, o un altro numero.
+Non è nei file già pronti: compila con `make SELCALL_STATUS_CHANNELS=6` per usare i canali da 1 a 6, o un altro numero.
 
-Su quel canale, premendo breve da **1** a **9** lo stato parte subito verso tutti, senza PTT. Per scrivere lì un numero di
+Su quei canali, premendo breve da **1** a **9** lo stato parte subito verso tutti, senza PTT. Per scrivere lì un numero di
 canale premi prima **0**, poi le tre cifre. Se il canale è occupato non parte nulla e senti un beep basso. Il blocco tasti
 evita gli invii per sbaglio.
+
+In questa versione la barra in alto mostra il codice della radio, e **STATI** in verde quando i tasti inviano gli stati, al posto
+delle icone di roger beep e doppio ascolto.
 
 ### Ricevere
 
@@ -118,7 +121,7 @@ Non c'è conferma: se si perde una cifra, si perde la chiamata. Se manca la prim
 
 ### Un roger beep per ogni radio
 
-Non è nei file già pronti: compila con `make ENABLE_SELCALL_ROGER=1`. Il **Roger beep** 1 diventa una melodia di nove note veloci
+Non è nei file già pronti: compila con `make ENABLE_SELCALL_ROGER=1`. Il **Roger beep** 1 diventa una melodia di sei note veloci
 ricavata dal codice della radio, così si riconosce chi ha appena parlato. Le note cadono a metà fra quelle ZVEI, per non
 attivare le vere selettive.
 
