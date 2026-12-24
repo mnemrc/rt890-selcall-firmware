@@ -104,7 +104,8 @@ mostrano una chiamata normale.
 
 Non è nei file già pronti: compila con `make SELCALL_STATUS_CHANNELS=6` per usare i canali da 1 a 6, o un altro numero.
 
-Su quei canali, premendo breve da **1** a **9** lo stato parte subito verso tutti, senza PTT. Per scrivere lì un numero di
+Su quei canali, premendo breve da **1** a **9** vedi lo stato. Ripremi lo stesso tasto entro 5 secondi per inviarlo a tutti, senza PTT.
+Qualsiasi altro tasto annulla. Per scrivere lì un numero di
 canale premi prima **0**, poi le tre cifre. Se il canale è occupato non parte nulla e senti un beep basso. Il blocco tasti
 evita gli invii per sbaglio.
 

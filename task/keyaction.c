@@ -90,6 +90,9 @@ void SetDefaultKeyShortcuts(uint8_t IncludeSideKeys) {
 }
 
 void KeypressAction(uint8_t Action) {
+#if SELCALL_STATUS_CHANNELS
+	gSelCallStatus = 0;
+#endif
 	if (gSettings.Lock && Action != ACTION_LOCK) {
 		return;
 	}

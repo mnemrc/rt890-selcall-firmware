@@ -13,6 +13,9 @@
 #include "ui/helper.h"
 
 bool gSelCallPending;
+#if SELCALL_STATUS_CHANNELS
+char gSelCallStatus;
+#endif
 
 static uint8_t ListIndex;
 static bool bMissed;
@@ -53,6 +56,9 @@ static void Show(uint8_t Index)
 	const char *pStatus = SELCALL_Status(pEntry->Status);
 	const uint8_t Length = pEntry->All ? 9 : 3;	// of the word before the name
 
+#if SELCALL_STATUS_CHANNELS
+	gSelCallStatus = 0;
+#endif
 	// Like UI_DrawDialog(), one line taller
 	DISPLAY_Fill(4, 156, 19, 77, COLOR_BACKGROUND);
 	UI_DrawFrame(4, 156, 19, 77, 2, COLOR_BLUE);
@@ -112,13 +118,32 @@ bool SELCALL_OnStatusChannel(void)
 		&& gSettings.VfoChNo[gSettings.CurrentVfo] < SELCALL_STATUS_CHANNELS;
 }
 
-void SELCALL_SendStatus(char Digit)
+static void DrawStatusDialog(const char *pTitle, uint8_t Length, const char *pStatus)
 {
+	UI_DrawDialog();
+	gColorForeground = COLOR_FOREGROUND;
+	UI_DrawString(10, 54, pTitle, Length);
+	gColorForeground = COLOR_GREEN;
+	UI_DrawString(10, 38, pStatus, SELCALL_STATUS_LEN);
+	gRedrawScreen = true;
+}
+
+void SELCALL_SendStatus(char Digit, bool bConfirmed)
+{
+	char Title[] = "Premi ancora 0:";
 	const char *pStatus = SELCALL_Status(Digit);
 
 	// Only on a free channel: RX and incoming signals block it.
 	if (!SELCALL_Enabled() || !pStatus || gRadioMode != RADIO_MODE_QUIET || gPttLock) {
 		BEEP_Play(440, 4, 80);
+		return;
+	}
+	if (!bConfirmed) {
+		Title[13] = Digit;
+		DrawStatusDialog(Title, sizeof(Title) - 1, pStatus);
+		gSelCallStatus = Digit;
+		VOX_Timer = 5000;
+		BEEP_Play(740, 2, 100);
 		return;
 	}
 	DTMF_ResetString();
@@ -137,12 +162,7 @@ void SELCALL_SendStatus(char Digit)
 		return;
 	}
 	RADIO_EndTX();
-	UI_DrawDialog();
-	gColorForeground = COLOR_FOREGROUND;
-	UI_DrawString(10, 54, "Inviato a tutti:", 16);
-	gColorForeground = COLOR_GREEN;
-	UI_DrawString(10, 38, pStatus, SELCALL_STATUS_LEN);
-	gRedrawScreen = true;
+	DrawStatusDialog("Inviato a tutti:", 16, pStatus);
 	VOX_Timer = 3000;
 }
 #endif

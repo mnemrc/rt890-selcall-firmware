@@ -14,8 +14,10 @@ void SELCALL_ClearMissed(void);
 #if SELCALL_STATUS_CHANNELS
 // The selected channel is one of the first SELCALL_STATUS_CHANNELS
 bool SELCALL_OnStatusChannel(void);
-// Sends 000*own*Digit on the current channel, without PTT
-void SELCALL_SendStatus(char Digit);
+// The status on screen waiting for the second press, 0 = none. Whatever replaces the dialog must clear it.
+extern char gSelCallStatus;
+// First press: shows the status. bConfirmed: sends 000*own*Digit on the current channel, without PTT.
+void SELCALL_SendStatus(char Digit, bool bConfirmed);
 #endif
 
 #endif

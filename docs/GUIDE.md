@@ -100,7 +100,8 @@ a plain call.
 
 Not in the released files: build with `make SELCALL_STATUS_CHANNELS=6` to use channels 1 to 6, or another number.
 
-On those channels, a short press on **1** to **9** transmits the status to everyone at once, without PTT. To type a channel number
+On those channels, a short press on **1** to **9** shows the status. Press the same key again within 5 seconds to transmit it to
+everyone, without PTT. Any other key cancels. To type a channel number
 there, press **0** first, then the three digits. If the channel is busy nothing is sent and you hear a low beep. The key lock
 prevents sending by accident.
 
