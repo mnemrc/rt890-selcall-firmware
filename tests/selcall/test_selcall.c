@@ -75,6 +75,9 @@ int main(void)
 	int Seen = 0;
 	for (int i = 0; i < SELCALL_Count(); i++) Seen += !SELCALL_IsRepeat(i) && !memcmp(SELCALL_Get(i)->From, "107", 3);
 	CHECK(Seen == 1 && SELCALL_Count() == SELCALL_HISTORY && !memcmp(SELCALL_Get(0)->From, "108", 3) && SELCALL_IsRepeat(2));
+	char u[4] = ""; int Users = 0;
+	for (const char *n; (n = SELCALL_Entry(Users, u)); Users++) CHECK(strlen(n) == SELCALL_NAME_LEN && SELCALL_Name(u) == n);	/* menu list = phonebook */
+	CHECK(Users > 0 && !SELCALL_Name("199") && !SELCALL_Name("100"));
 	T = 0xFFFFFF00u; CHECK(Send("101*105", 100) == 1);	/* counter wrap */
 	printf(Fails ? "%d failures\n" : "all tests ok\n", Fails);
 	return Fails != 0;

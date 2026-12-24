@@ -11,6 +11,7 @@
 #include "task/selcall.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
+#include "ui/menu.h"
 
 bool gSelCallPending;
 #if SELCALL_STATUS_CHANNELS
@@ -236,3 +237,61 @@ void SELCALL_SendStatus(char Digit, bool bConfirmed)
 	VOX_Timer = 3000;
 }
 #endif
+
+uint8_t SELCALL_CountUsers(void)
+{
+	char Code[SELCALL_CODE_LEN];
+	uint8_t n = 0;
+
+	while (SELCALL_Entry(n, Code)) {
+		n++;
+	}
+
+	return n;
+}
+
+uint8_t SELCALL_GetUser(void)
+{
+	const char *pOwn = SELCALL_Own();
+	char Code[SELCALL_CODE_LEN];
+
+	for (uint8_t i = 0; SELCALL_Entry(i, Code); i++) {
+		if (Code[0] == pOwn[0] && Code[1] == pOwn[1] && Code[2] == pOwn[2]) {
+			return i;
+		}
+	}
+
+	return 0;
+}
+
+void SELCALL_SetUser(uint8_t Index)
+{
+	DTMF_String_t *pContact = &gDTMF_Contacts[15];
+
+	if (!SELCALL_Entry(Index, pContact->String)) {
+		return;
+	}
+	pContact->Length = SELCALL_CODE_LEN;
+	SETTINGS_SaveOwnCode();
+	SELCALL_SetOwn(pContact->String, pContact->Length);
+#if SELCALL_STATUS_CHANNELS
+	LastSent = 0;
+#endif
+	SELCALL_DrawStatus();
+}
+
+void SELCALL_DrawUser(uint8_t Index)
+{
+	const uint8_t Count = SELCALL_CountUsers();
+
+	for (uint8_t Row = 0; Row < 2; Row++) {
+		char Line[SELCALL_NAME_LEN + 1 + SELCALL_CODE_LEN];
+		const char *pName = SELCALL_Entry((Index + Row) % Count, Line + SELCALL_NAME_LEN + 1);
+
+		for (uint8_t i = 0; i < SELCALL_NAME_LEN; i++) {
+			Line[i] = pName[i];
+		}
+		Line[SELCALL_NAME_LEN] = ' ';
+		UI_DrawSettingOptionEx(Line, sizeof(Line), Row);
+	}
+}

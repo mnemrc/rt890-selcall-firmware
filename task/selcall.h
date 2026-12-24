@@ -11,6 +11,11 @@ void SELCALL_ShowList(void);
 // On the status channels: own code, last status sent (or a mark before the first one), repeater icon.
 void SELCALL_DrawStatus(void);
 void SELCALL_ClearMissed(void);
+// Menu: who is using this radio, from the phonebook. The code is saved in DTMF contact 16.
+uint8_t SELCALL_CountUsers(void);
+uint8_t SELCALL_GetUser(void);
+void SELCALL_SetUser(uint8_t Index);
+void SELCALL_DrawUser(uint8_t Index);
 #if SELCALL_STATUS_CHANNELS
 // Call with the complete frame in gDTMF_Input: keeps its status for the top bar
 void SELCALL_NoteSent(void);

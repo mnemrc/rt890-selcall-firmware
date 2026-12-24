@@ -192,6 +192,13 @@ void SETTINGS_SaveDTMF(void)
 	SFLASH_Update(&gDTMF_Settings, 0x3C9D20, sizeof(gDTMF_Settings));
 }
 
+#ifdef ENABLE_SELCALL
+void SETTINGS_SaveOwnCode(void)
+{
+	SFLASH_Update(&gDTMF_Contacts[15], 0x3C9E20, sizeof(gDTMF_Contacts[15]));
+}
+#endif
+
 void SETTINGS_FactoryReset(void)
 {
 	uint8_t Lock;

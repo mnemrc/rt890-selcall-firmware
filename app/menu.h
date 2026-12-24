@@ -107,6 +107,9 @@ enum {
 	MENU_SCANLIST_7,
 	MENU_SCANLIST_8,
 	MENU_LIST_TO_SCAN,
+#ifdef ENABLE_SELCALL
+	MENU_USER,
+#endif
 
 };
 

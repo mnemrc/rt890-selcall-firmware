@@ -32,6 +32,7 @@
 #include "task/cursor.h"
 #include "task/keyaction.h"
 #include "task/sidekeys.h"
+#include "task/selcall.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
 #include "ui/main.h"
@@ -125,6 +126,9 @@ static const char Menu[][14] = {
 	"CH In List 7  ",
 	"CH In List 8  ",
 	"List To Scan  ",
+#ifdef ENABLE_SELCALL
+	"Own Code      ",
+#endif
 };
 
 static const ChannelInfo_t EmptyChannel = {
@@ -573,6 +577,12 @@ void MENU_AcceptSetting(void)
 		CHANNELS_SaveVfo();
 		break;
 
+#ifdef ENABLE_SELCALL
+	case MENU_USER:
+		SELCALL_SetUser((gSettingCurrentValue + gSettingIndex) % gSettingMaxValues);
+		break;
+
+#endif
 	case MENU_LIST_TO_SCAN:
 		gExtendedSettings.ScanAll = (gSettingCurrentValue + gSettingIndex) % gSettingMaxValues == 8;
 		if (!gExtendedSettings.ScanAll) {
@@ -983,6 +993,14 @@ void MENU_DrawSetting(void)
 		UI_DrawSettingBandwidth();
 		break;
 
+#ifdef ENABLE_SELCALL
+	case MENU_USER:
+		gSettingCurrentValue = SELCALL_GetUser();
+		gSettingMaxValues = SELCALL_CountUsers();
+		SELCALL_DrawUser(gSettingCurrentValue);
+		break;
+
+#endif
 	case MENU_LIST_TO_SCAN:
 		gSettingCurrentValue = gExtendedSettings.ScanAll ? 8 : gExtendedSettings.CurrentScanList;
 		gSettingMaxValues = 9;
@@ -1364,6 +1382,12 @@ void MENU_ScrollSetting(uint8_t Key)
 		UI_DrawSettingBandwidth();
 		break;
 
+#ifdef ENABLE_SELCALL
+	case MENU_USER:
+		SELCALL_DrawUser(gSettingCurrentValue);
+		break;
+
+#endif
 	case MENU_LIST_TO_SCAN:
 		UI_DrawSettingScanlist(gSettingCurrentValue);
 		break;
