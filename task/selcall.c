@@ -43,6 +43,17 @@ static void DrawUpper(uint8_t X, uint8_t Y, const char *pText, uint8_t Length)
 	}
 }
 
+bool SELCALL_DrawListName(uint8_t X, uint8_t Y)
+{
+	if (!SELCALL_Status('A')) {
+		return false;
+	}
+	gColorForeground = COLOR_GREEN;
+	DrawUpper(X, Y, ListName(), SELCALL_STATUS_LEN);
+
+	return true;
+}
+
 void SELCALL_NoteSent(void)
 {
 	const char *pFrame = gDTMF_Input.String;

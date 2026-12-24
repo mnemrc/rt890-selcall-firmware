@@ -119,7 +119,7 @@ It only knows radios that called or sent a status since power on: a radio that i
 shows the last channel with a signal, how long ago, and how long the radio has been on.
 
 A second list of nine statuses can be added in `selcall_status.h`, with names in `selcall_lists.h`. On those channels **\*** switches
-between the lists. The second list is sent as `000#5` instead of `000*5`, so the receiver always shows the right text.
+between the lists, and the name of the one in use takes the place of the scan lists under the frequency. The second list is sent as `000#5` instead of `000*5`, so the receiver always shows the right text.
 
 ### Receive
 
