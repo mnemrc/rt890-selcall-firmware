@@ -185,10 +185,16 @@ void SELCALL_NoteSignal(void)
 	}
 }
 
-// Right aligned in 3 characters
+// Without the minus sign
+static uint16_t ToDbm(uint16_t Rssi)
+{
+	return Rssi < 354 ? 177 - Rssi / 2 : 0;
+}
+
+// In 3 characters
 static void PutNumber(char *pOut, uint16_t Number)
 {
-	for (int8_t i = 2; i >= 0 && (Number || i == 2); i--) {
+	for (int8_t i = Number > 99 ? 2 : Number > 9; i >= 0; i--) {
 		pOut[i] = '0' + Number % 10;
 		Number /= 10;
 	}
@@ -237,7 +243,7 @@ static void DrawSignals(uint8_t Row, uint8_t Y)
 			Text[i] = "    max-   "[i];
 		}
 		PutNumber(Text, Signals.Count);
-		PutNumber(Text + 8, Signals.Rssi < 354 ? 177 - Signals.Rssi / 2 : 0);
+		PutNumber(Text + 8, ToDbm(Signals.Rssi));
 	}
 	DrawRow(Y, "SIGNALS ", Text, Time);
 }
@@ -247,6 +253,7 @@ static void DrawSignals(uint8_t Row, uint8_t Y)
 static struct {
 	const char *pName;
 	uint32_t Time;
+	uint16_t Rssi;
 } Voices[2];
 
 void SELCALL_NoteVoice(void)
@@ -261,6 +268,7 @@ void SELCALL_NoteVoice(void)
 	}
 	Voices[0].pName = pName;
 	Voices[0].Time = gTimeSinceBoot;
+	Voices[0].Rssi = BK4819_GetRSSI();
 }
 #endif
 
@@ -291,11 +299,14 @@ void SELCALL_DrawPanel(uint8_t Y)
 		}
 #ifdef ENABLE_HEARD_TONE
 		if (Voice < 2 && Voices[Voice].pName && (!pEntry || Voices[Voice].Time > pEntry->Time)) {
+			char Text[] = "Voice  -   ";
+
 			for (uint8_t i = 0; i < 5; i++) {
 				Name[i] = Voices[Voice].pName[i];
 			}
-			SELCALL_FormatTime(Time, gTimeSinceBoot - Voices[Voice++].Time);
-			DrawRow(Y, Name, "Voice         ", Time);
+			SELCALL_FormatTime(Time, gTimeSinceBoot - Voices[Voice].Time);
+			PutNumber(Text + 8, ToDbm(Voices[Voice++].Rssi));
+			DrawRow(Y, Name, Text, Time);
 			continue;
 		}
 #endif
