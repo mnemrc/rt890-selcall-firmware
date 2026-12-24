@@ -116,6 +116,12 @@ Poi il codice resta in verde nella barra in alto, al posto dell'icona VOX, finch
 
 Non c'è conferma: se si perde una cifra, si perde la chiamata. Se manca la prima cifra, alza **Ritardo DTMF**.
 
+### Un roger beep per ogni radio
+
+Non è nei file già pronti: compila con `make ENABLE_SELCALL_ROGER=1`. Il **Roger beep** 1 diventa una melodia di nove note veloci
+ricavata dal codice della radio, così si riconosce chi ha appena parlato. Le note cadono a metà fra quelle ZVEI, per non
+attivare le vere selettive.
+
 ## Trovare una frequenza o un subtono
 
 Apri **Rileva freq** (Freq Detect) e trasmetti da vicino. **#** passa da VHF a UHF.
