@@ -23,6 +23,17 @@ static bool bMissed;
 
 #if SELCALL_STATUS_CHANNELS
 static char LastSent;	// last status sent, 0 = none
+static char HeardName[10];
+static uint32_t HeardTime;
+
+static const char *ListName(void)
+{
+	static const char Lists[2][SELCALL_STATUS_LEN + 1] = {
+#include "helper/selcall_lists.h"
+	};
+
+	return Lists[!gExtendedSettings.FirstStatusList];
+}
 
 // The small font has no lower case
 static void DrawUpper(uint8_t X, uint8_t Y, const char *pText, uint8_t Length)
@@ -36,16 +47,52 @@ void SELCALL_NoteSent(void)
 {
 	const char *pFrame = gDTMF_Input.String;
 
-	if (gDTMF_Input.Length == SELCALL_CALL_LEN && pFrame[3] == '*' && pFrame[7] == '*' && SELCALL_Status(pFrame[8])) {
-		LastSent = pFrame[8];
+	if (gDTMF_Input.Length == SELCALL_CALL_LEN && pFrame[3] == '*' && SELCALL_StatusCode(pFrame[7], pFrame[8])) {
+		LastSent = SELCALL_StatusCode(pFrame[7], pFrame[8]);
 		SELCALL_DrawStatus();
 	}
 }
 
-void SELCALL_DrawRadios(uint8_t Y)
+void SELCALL_NoteHeard(void)
+{
+	for (uint8_t i = 0; i < sizeof(HeardName); i++) {
+		HeardName[i] = gVfoState[gCurrentVfo].Name[i];
+	}
+	HeardTime = gTimeSinceBoot;
+}
+
+static void DrawRow(uint8_t Y, const char *pLabel, const char *pText, const char *pTime)
+{
+	gColorForeground = COLOR_GREEN;
+	DrawUpper(3, Y - 4, pLabel, SELCALL_NAME_LEN);
+	gColorForeground = COLOR_FOREGROUND;
+	UI_DrawString(53, Y + 7, pText, 11);
+	gColorForeground = COLOR_GREY;
+	DrawUpper(142, Y - 4, pTime, 3);
+	gColorForeground = COLOR_FOREGROUND;
+}
+
+void SELCALL_DrawPanel(uint8_t Y)
 {
 	uint8_t Index = 0;
 
+	if (!SELCALL_OnStatusChannel()) {
+		char Text[] = "nessuno    ";
+		char Time[] = "   ";
+
+		if (HeardTime) {
+			const bool bName = HeardName[0] > ' ' && HeardName[0] < 0x7F;
+
+			for (uint8_t i = 0; i < sizeof(HeardName); i++) {
+				Text[i] = bName ? HeardName[i] : "frequenza "[i];
+			}
+			SELCALL_FormatTime(Time, gTimeSinceBoot - HeardTime);
+		}
+		DrawRow(Y, "SENTITO ", Text, Time);
+		SELCALL_FormatTime(Time, gTimeSinceBoot);
+		DrawRow(Y - 19, "ACCESA  ", "           ", Time);
+		return;
+	}
 	for (uint8_t Row = 0; Row < 2; Row++) {
 		char Line[] = "              ";
 		char Code[SELCALL_NAME_LEN];
@@ -71,14 +118,27 @@ void SELCALL_DrawRadios(uint8_t Y)
 				pStatus = "Chiamata      ";
 			}
 		}
-		gColorForeground = COLOR_GREEN;
-		DrawUpper(3, Y - 4 - Row * 19, pName, SELCALL_NAME_LEN);
-		gColorForeground = COLOR_FOREGROUND;
-		UI_DrawString(53, Y + 7 - Row * 19, pStatus, 11);
-		gColorForeground = COLOR_GREY;
-		DrawUpper(142, Y - 4 - Row * 19, Line + 4, 3);
+		DrawRow(Y - Row * 19, pName, pStatus, Line + 4);
 	}
-	gColorForeground = COLOR_FOREGROUND;
+}
+
+// The code in the corner gives way to the lock, and to the scan icon that UI_DrawScan() puts there.
+static void DrawOwn(void)
+{
+	const bool bStunned = gSettings.DtmfState == DTMF_STATE_STUNNED;
+	const bool bLock = bStunned || gSettings.Lock;
+	const char *pName = SELCALL_Name(SELCALL_Own());
+
+	if (!gScannerMode) {
+		UI_DrawStatusIcon(STATUS_LOCK_X, ICON_LOCK, bLock, bStunned ? COLOR_RED : COLOR_FOREGROUND);
+		DISPLAY_DrawRectangle0(STATUS_LOCK_X + 8, 86, 11, 8, gColorBackground);
+		if (!bLock && SELCALL_Enabled()) {
+			gColorForeground = COLOR_FOREGROUND;
+			UI_DrawSmallString(STATUS_LOCK_X, 86, SELCALL_Own(), SELCALL_CODE_LEN);
+		}
+	}
+	gColorForeground = COLOR_BLUE;
+	UI_DrawSmallString(22, 86, SELCALL_Enabled() && pName ? pName : "        ", SELCALL_NAME_LEN);
 }
 #endif
 
@@ -87,17 +147,14 @@ void SELCALL_DrawStatus(void)
 	uint8_t X = 82;
 
 #if SELCALL_STATUS_CHANNELS
+	DrawOwn();
 	if (SELCALL_OnStatusChannel()) {
-		X = 114;
-		gColorForeground = COLOR_FOREGROUND;
-		UI_DrawSmallString(1, 86, SELCALL_Own(), SELCALL_CODE_LEN);
-		if (!LastSent) {
-			gColorForeground = COLOR_GREEN;
-		}
-		DrawUpper(40, 86, LastSent ? SELCALL_Status(LastSent) : "STATI      ", 11);
-		UI_DrawSmallString(109, 86, "    ", 4);
+		X = 120;
+		DISPLAY_DrawRectangle0(72, 85, 66, 10, gColorBackground);
+		gColorForeground = LastSent ? COLOR_FOREGROUND : COLOR_GREEN;
+		DrawUpper(72, 86, LastSent ? SELCALL_Status(LastSent) : ListName(), 11);
 		if (gSettings.RepeaterMode && !bMissed) {
-			UI_DrawStatusIcon(109, gSettings.RepeaterMode == 1 ? ICON_TR : ICON_RR, true, COLOR_FOREGROUND);
+			UI_DrawStatusIcon(123, gSettings.RepeaterMode == 1 ? ICON_TR : ICON_RR, true, COLOR_FOREGROUND);
 		}
 	} else
 #endif
@@ -199,10 +256,25 @@ static void DrawStatusDialog(const char *pTitle, uint8_t Length, const char *pSt
 	gRedrawScreen = true;
 }
 
+void SELCALL_SwitchList(void)
+{
+	if (!SELCALL_Status('A')) {
+		return;
+	}
+	gExtendedSettings.FirstStatusList ^= 1;
+	SETTINGS_SaveGlobals();
+	LastSent = 0;
+	SELCALL_DrawStatus();
+	DrawStatusDialog("Lista stati:", 12, ListName());
+	VOX_Timer = 2000;
+	BEEP_Play(740, 2, 100);
+}
+
 void SELCALL_SendStatus(char Digit, bool bConfirmed)
 {
 	char Title[] = "Premi ancora 0:";
-	const char *pStatus = SELCALL_Status(Digit);
+	const char Separator = gExtendedSettings.FirstStatusList || !SELCALL_Status('A') ? '*' : '#';
+	const char *pStatus = SELCALL_Status(SELCALL_StatusCode(Separator, Digit));
 
 	// Only on a free channel: RX and incoming signals block it.
 	if (!SELCALL_Enabled() || !pStatus || gRadioMode != RADIO_MODE_QUIET || gPttLock) {
@@ -221,7 +293,7 @@ void SELCALL_SendStatus(char Digit, bool bConfirmed)
 	for (uint8_t i = 0; i < SELCALL_CODE_LEN; i++) {
 		gDTMF_Input.String[i] = '0';
 	}
-	gDTMF_Input.String[SELCALL_CODE_LEN] = '*';
+	gDTMF_Input.String[SELCALL_CODE_LEN] = Separator;
 	gDTMF_Input.String[SELCALL_CODE_LEN + 1] = Digit;
 	gDTMF_Input.Length = SELCALL_CODE_LEN + 2;
 	gDTMF_InputMode = true;

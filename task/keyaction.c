@@ -323,9 +323,9 @@ void KeypressAction(uint8_t Action) {
 				RADIO_Tune(gSettings.CurrentVfo);
 				SETTINGS_SaveGlobals();
 				gIdleMode = IDLE_MODE_OFF;
-				if (!SELCALL_OnStatusChannel()) {
-					UI_DrawStatusIcon(56, ICON_DUAL_WATCH, gSettings.DualStandby, COLOR_FOREGROUND);
-				}
+#if !SELCALL_STATUS_CHANNELS
+				UI_DrawStatusIcon(56, ICON_DUAL_WATCH, gSettings.DualStandby, COLOR_FOREGROUND);
+#endif
 				UI_DrawDialogText(DIALOG_DUAL_STANDBY, gSettings.DualStandby);
 				break;
 

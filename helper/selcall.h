@@ -1,5 +1,5 @@
 /* DTMF selective calling: hardware independent logic.
- * Frame: DDD*MMM (called*caller), or DDD*MMM*S with a status 1-9. DDD = 000 calls everyone. */
+ * Frame: DDD*MMM (called*caller), or DDD*MMM*S with a status 1-9, or DDD*MMM#S with one of the second list. DDD = 000 calls everyone. */
 #ifndef SELCALL_H
 #define SELCALL_H
 
@@ -21,7 +21,7 @@ typedef struct {
 	uint32_t Time;
 	char From[SELCALL_CODE_LEN];
 	bool All;
-	char Status;	/* '1'-'9', 0 = none */
+	char Status;	/* '1'-'9', 'A'-'I' = second list, 0 = none */
 } SelCall_Entry_t;
 
 /* Sets the own code. Unless it is 3 digits (and not 000) selective calling stays off. */
@@ -42,12 +42,16 @@ bool SELCALL_IsRepeat(uint8_t Index);
 const char *SELCALL_Entry(uint8_t N, char *pCode);
 /* Phonebook name (selcall_names.h), SELCALL_NAME_LEN characters. 0 if unknown. */
 const char *SELCALL_Name(const char *pCode);
-/* Text of a status (selcall_status.h), SELCALL_STATUS_LEN characters. 0 if not '1'-'9'. */
-const char *SELCALL_Status(char Digit);
+/* Text of a status (selcall_status.h), SELCALL_STATUS_LEN characters. 0 if there is none. */
+const char *SELCALL_Status(char Code);
+/* '*' and '#' pick the first and the second list. 0 if there is no such status. */
+char SELCALL_StatusCode(char Separator, char Digit);
 /* Status text while dialing DDD*S. 0 for any other input. */
 const char *SELCALL_InputStatus(const char *pInput, uint8_t Length);
 /* Fills in the SELCALL_ROGER_LEN frequencies (Hz) of this radio's own roger melody. False without an own code. */
 bool SELCALL_Roger(uint16_t *pTones);
+/* "12m" or " 3h", 3 characters */
+void SELCALL_FormatTime(char *pOut, uint32_t Ms);
 /* "1/3 12m ago   ": always SELCALL_LINE_LEN characters, no terminator */
 void SELCALL_FormatAge(char *pOut, uint8_t Index, uint32_t Now);
 

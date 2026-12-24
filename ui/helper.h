@@ -41,8 +41,11 @@ void UI_DrawString(uint8_t X, uint8_t Y, const char *String, uint8_t Size);
 void UI_DrawSmallCharacter(uint8_t X, uint8_t Y, char Digit);
 void UI_DrawDigits(const char *pDigits, uint8_t Vfo);
 void UI_DrawSmallString(uint8_t X, uint8_t Y, const char *String, uint8_t Size);
-// Lock or scan icon. On the status channels the own code takes the corner.
-#define STATUS_LOCK_X	(SELCALL_OnStatusChannel() ? 20 : 4)
+#if SELCALL_STATUS_CHANNELS
+#define STATUS_LOCK_X	1	// lock and scan icons, over the own code
+#else
+#define STATUS_LOCK_X	4
+#endif
 void UI_DrawStatusIcon(uint8_t X, UI_Icon_t Icon, bool bDraw, uint16_t Color);
 void UI_DrawRoger(void);
 void UI_DrawVoltage(uint8_t Vfo);

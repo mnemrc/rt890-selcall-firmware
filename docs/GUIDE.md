@@ -111,10 +111,15 @@ everyone, without PTT. Any other key cancels. To type a channel number
 there, press **0** first, then the three digits. If the channel is busy nothing is sent and you hear a low beep. The key lock
 prevents sending by accident.
 
-In this build the screen changes on those channels only. The top bar shows the radio's own code, the last status sent (a green **STAT**
-before the first one) and the code of a missed call, in the place of the roger beep, dual watch, VOX and voltage. With a single
-frequency on screen, the free half lists the last two radios heard: name, last status and how long ago. It only knows radios that
-called or sent a status since power on: a radio that is on but silent is not listed.
+In this build the top bar shows the radio's own code and name on every channel, in the place of the roger beep and dual watch icons. On
+those channels it also shows the last status sent (the name of the status list in green before the first one), in the place of VOX and voltage.
+
+With a single frequency on screen, the free half lists the last two radios heard on those channels: name, last status and how long ago.
+It only knows radios that called or sent a status since power on: a radio that is on but silent is not listed. On the other channels it
+shows the last channel with a signal, how long ago, and how long the radio has been on.
+
+A second list of nine statuses can be added in `selcall_status.h`, with names in `selcall_lists.h`. On those channels **\*** switches
+between the lists. The second list is sent as `000#5` instead of `000*5`, so the receiver always shows the right text.
 
 ### Receive
 

@@ -115,10 +115,15 @@ Qualsiasi altro tasto annulla. Per scrivere lì un numero di
 canale premi prima **0**, poi le tre cifre. Se il canale è occupato non parte nulla e senti un beep basso. Il blocco tasti
 evita gli invii per sbaglio.
 
-In questa versione lo schermo cambia solo su quei canali. La barra in alto mostra il codice della radio, l'ultimo stato inviato
-(**STATI** in verde prima del primo) e il codice di una chiamata persa, al posto di roger beep, doppio ascolto, VOX e tensione. Con una
-sola frequenza sullo schermo, la metà libera elenca le ultime due radio sentite: nome, ultimo stato e da quanto tempo. Conosce solo le
-radio che hanno chiamato o inviato uno stato da quando è accesa: una radio accesa ma muta non compare.
+In questa versione la barra in alto mostra su ogni canale il codice e il nome della radio, al posto delle icone di roger beep e doppio
+ascolto. Su quei canali mostra anche l'ultimo stato inviato (prima del primo, il nome della lista di stati in verde), al posto di VOX e tensione.
+
+Con una sola frequenza sullo schermo, su quei canali la metà libera elenca le ultime due radio sentite: nome, ultimo stato e da quanto
+tempo. Conosce solo le radio che hanno chiamato o inviato uno stato da quando è accesa: una radio accesa ma muta non compare. Sugli
+altri canali mostra l'ultimo canale con un segnale, da quanto tempo, e da quanto la radio è accesa.
+
+Si può aggiungere una seconda lista di nove stati in `selcall_status.h`, con i nomi in `selcall_lists.h`. Su quei canali **\*** passa da una
+lista all'altra. La seconda si trasmette come `000#5` invece di `000*5`, così chi riceve vede sempre il testo giusto.
 
 ### Ricevere
 
