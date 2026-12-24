@@ -119,8 +119,11 @@ In questa versione la barra in alto mostra su ogni canale il codice e il nome de
 ascolto. Su quei canali mostra anche l'ultimo stato inviato (prima del primo, il nome della lista di stati in verde), al posto di VOX e tensione.
 
 Con una sola frequenza sullo schermo, su quei canali la metà libera elenca le ultime due radio sentite: nome, ultimo stato e da quanto
-tempo. Conosce solo le radio che hanno chiamato o inviato uno stato da quando è accesa: una radio accesa ma muta non compare. Sugli
-altri canali resta vuota.
+tempo. Conosce solo le radio che hanno chiamato o inviato uno stato da quando è accesa: una radio accesa ma muta non compare. Finché le
+radio sentite sono meno di due, e sempre sugli altri canali, mostra cosa è arrivato su questa frequenza:
+
+- `TONO`: il tono del canale, o quello dell'ultimo segnale se compilata con `ENABLE_HEARD_TONE=1`, e da quanto è arrivato l'ultimo segnale.
+- `DTMF`: le ultime cifre ricevute. Finché non ne arrivano, `SEGNALI`: quanti, e il più forte in dBm.
 
 Si possono aggiungere una seconda e una terza lista di nove stati in `selcall_status.h`, con i nomi in `selcall_lists.h`. Su quei canali **\*** passa da una
 lista all'altra, e il nome di quella in uso prende il posto delle liste di scansione sotto la frequenza. La seconda si trasmette come `000#5` invece di `000*5`, la terza come `000A5`, così chi riceve vede sempre il testo giusto.

@@ -54,6 +54,8 @@ void UI_DrawName(uint8_t Vfo, const char *pName);
 void UI_DrawExtra(uint8_t Mode, uint8_t gModulationType, uint8_t Vfo);
 void UI_DrawFrequency(uint32_t Frequency, uint8_t Vfo, uint16_t Color);
 void UI_DrawBigDigit(uint8_t X, uint8_t Y, uint8_t Digit);
+// 5 characters. Sets the color: green for the tone of the last signal
+const char *UI_FormatCss(uint8_t CodeType, uint16_t Code, uint8_t Vfo);
 void UI_DrawCss(uint8_t CodeType, uint16_t Code, uint8_t Encrypt, bool bMute, uint8_t Vfo);
 void ConvertRssiToDbm(uint16_t Rssi);
 void ConvertRssiToSmeter(uint16_t Rssi);

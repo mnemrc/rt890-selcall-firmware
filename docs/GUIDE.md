@@ -115,7 +115,11 @@ In this build the top bar shows the radio's own code and name on every channel, 
 those channels it also shows the last status sent (the name of the status list in green before the first one), in the place of VOX and voltage.
 
 With a single frequency on screen, the free half lists the last two radios heard on those channels: name, last status and how long ago.
-It only knows radios that called or sent a status since power on: a radio that is on but silent is not listed. On the other channels it stays empty.
+It only knows radios that called or sent a status since power on: a radio that is on but silent is not listed. While fewer than two radios
+have been heard, and always on the other channels, it shows what was heard on this frequency:
+
+- `TONE`: tone of the channel, or of the last signal if built with `ENABLE_HEARD_TONE=1`, and how long ago the last signal came.
+- `DTMF`: last digits received. Before the first ones, `SIGNALS`: how many, and the strongest in dBm.
 
 A second and a third list of nine statuses can be added in `selcall_status.h`, with names in `selcall_lists.h`. On those channels **\*** switches
 between the lists, and the name of the one in use takes the place of the scan lists under the frequency. The second list is sent as `000#5` instead of `000*5`, the third as `000A5`, so the receiver always shows the right text.

@@ -492,20 +492,9 @@ void UI_DrawBigDigit(uint8_t X, uint8_t Y, uint8_t Digit)
 	}
 }
 
-void UI_DrawCss(uint8_t CodeType, uint16_t Code, uint8_t Encrypt, bool bMute, uint8_t Vfo)
+const char *UI_FormatCss(uint8_t CodeType, uint16_t Code, uint8_t Vfo)
 {
-	const uint8_t Y = 58 - (Vfo * 41);
-
 	gColorForeground = COLOR_FOREGROUND;
-
-	if (bMute) {
-		UI_DrawSmallString(124, Y, "MUTE ", 5);
-		return;
-	}
-	if (Encrypt) {
-		UI_DrawSmallString(124, Y, "ENC  ", 5);
-		return;
-	}
 #ifdef ENABLE_HEARD_TONE
 	if (CodeType == CODE_TYPE_OFF && gHeardFrequency == gVfoState[Vfo].RX.Frequency) {
 		// No tone set here, but the last signal had one
@@ -513,28 +502,41 @@ void UI_DrawCss(uint8_t CodeType, uint16_t Code, uint8_t Encrypt, bool bMute, ui
 		CodeType = gHeardType;
 		Code = gHeardCode;
 		if (CodeType == CODE_TYPE_CTCSS && CSS_ToneName(Code)) {
-			UI_DrawSmallString(124, Y, CSS_ToneName(Code), 5);
-			return;
+			return CSS_ToneName(Code);
 		}
 	}
 #endif
 	switch (CodeType) {
-	case 0:
+	case CODE_TYPE_CTCSS:
 		Int2Ascii(Code, 4);
 		gShortString[4] = gShortString[3];
 		gShortString[3] = '.';
-		UI_DrawSmallString(124, Y, gShortString, 5);
 		break;
-	case 1:
-	case 2:
-		UI_DrawSmallString(124, Y, (CodeType == CODE_TYPE_DCS_N) ? "D   N" : "D   I", 5);
+	case CODE_TYPE_DCS_N:
+	case CODE_TYPE_DCS_I:
 		Int2Ascii(CSS_ConvertCode(Code), 3);
-		UI_DrawSmallString(130, Y, gShortString, 3);
+		for (uint8_t i = 3; i > 0; i--) {
+			gShortString[i] = gShortString[i - 1];
+		}
+		gShortString[0] = 'D';
+		gShortString[4] = CodeType == CODE_TYPE_DCS_N ? 'N' : 'I';
 		break;
-	case 3:
-		UI_DrawSmallString(124, Y, "OFF  ", 5);
-		break;
+	default:
+		return "OFF  ";
 	}
+
+	return gShortString;
+}
+
+void UI_DrawCss(uint8_t CodeType, uint16_t Code, uint8_t Encrypt, bool bMute, uint8_t Vfo)
+{
+	const char *pText = UI_FormatCss(CodeType, Code, Vfo);
+
+	if (bMute || Encrypt) {
+		gColorForeground = COLOR_FOREGROUND;
+		pText = bMute ? "MUTE " : "ENC  ";
+	}
+	UI_DrawSmallString(124, 58 - (Vfo * 41), pText, 5);
 }
 
 // Draws H/L, or a slashed circle when TX is locked: grey at rest, red while
