@@ -1,9 +1,9 @@
 #include "app/radio.h"
 #ifdef ENABLE_FM_RADIO
 #include "app/fm.h"
-#include "driver/bk4819.h"
 #endif
 #include "driver/beep.h"
+#include "driver/bk4819.h"
 #include "driver/delay.h"
 #include "driver/speaker.h"
 #include "helper/dtmf.h"
