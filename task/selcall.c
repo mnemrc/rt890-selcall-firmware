@@ -1,3 +1,4 @@
+#include "app/css.h"
 #include "app/radio.h"
 #ifdef ENABLE_FM_RADIO
 #include "app/fm.h"
@@ -241,35 +242,79 @@ static void DrawSignals(uint8_t Row, uint8_t Y)
 	DrawRow(Y, "SIGNALS ", Text, Time);
 }
 
+#ifdef ENABLE_HEARD_TONE
+// Radios recognized by their tone (helper/tone_names.h), the latest first
+static struct {
+	const char *pName;
+	uint32_t Time;
+} Voices[2];
+
+void SELCALL_NoteVoice(void)
+{
+	const char *pName = gHeardType == CODE_TYPE_CTCSS ? CSS_ToneName(gHeardCode) : 0;
+
+	if (!pName || gCurrentVfo != gSettings.CurrentVfo || !SELCALL_OnStatusChannel()) {
+		return;
+	}
+	if (Voices[0].pName != pName) {
+		Voices[1] = Voices[0];
+	}
+	Voices[0].pName = pName;
+	Voices[0].Time = gTimeSinceBoot;
+}
+#endif
+
 void SELCALL_DrawPanel(uint8_t Y)
 {
+	const bool bStatusChannel = SELCALL_OnStatusChannel();
 	uint8_t Index = 0;
+#ifdef ENABLE_HEARD_TONE
+	uint8_t Voice = 0;
+#endif
 
-	for (uint8_t Row = 0; Row < 2; Row++) {
-		char Line[SELCALL_LINE_LEN];
-		char Code[SELCALL_NAME_LEN];
-		const SelCall_Entry_t *pEntry;
-		const char *pName;
-		const char *pStatus;
+	for (uint8_t Row = 0; Row < 2; Row++, Y -= 19) {
+		char Name[] = "        ";
+		char Time[] = "   ";
+		const char *pName = Row ? Name : "RADIO   ";
+		const char *pStatus = Row ? "              " : "none          ";
+		const SelCall_Entry_t *pEntry = 0;
 
+		if (!bStatusChannel) {
+			DrawSignals(Row, Y);
+			continue;
+		}
 		while (Index < SELCALL_Count() && SELCALL_IsRepeat(Index)) {
 			Index++;
 		}
-		if (!SELCALL_OnStatusChannel() || Index >= SELCALL_Count()) {
-			DrawSignals(Row, Y - Row * 19);
+		if (Index < SELCALL_Count()) {
+			pEntry = SELCALL_Get(Index);
+		}
+#ifdef ENABLE_HEARD_TONE
+		if (Voice < 2 && Voices[Voice].pName && (!pEntry || Voices[Voice].Time > pEntry->Time)) {
+			for (uint8_t i = 0; i < 5; i++) {
+				Name[i] = Voices[Voice].pName[i];
+			}
+			SELCALL_FormatTime(Time, gTimeSinceBoot - Voices[Voice++].Time);
+			DrawRow(Y, Name, "Voice         ", Time);
 			continue;
 		}
-		pEntry = SELCALL_Get(Index);
-		SELCALL_FormatAge(Line, Index++, gTimeSinceBoot);
-		pName = SELCALL_Name(pEntry->From);
-		if (!pName) {
-			for (uint8_t i = 0; i < SELCALL_NAME_LEN; i++) {
-				Code[i] = i < SELCALL_CODE_LEN ? pEntry->From[i] : ' ';
+#endif
+		if (pEntry) {
+			Index++;
+			SELCALL_FormatTime(Time, gTimeSinceBoot - pEntry->Time);
+			pName = SELCALL_Name(pEntry->From);
+			if (!pName) {
+				for (uint8_t i = 0; i < SELCALL_CODE_LEN; i++) {
+					Name[i] = pEntry->From[i];
+				}
+				pName = Name;
 			}
-			pName = Code;
+			pStatus = SELCALL_Status(pEntry->Status);
+			if (!pStatus) {
+				pStatus = "Call          ";
+			}
 		}
-		pStatus = SELCALL_Status(pEntry->Status);
-		DrawRow(Y - Row * 19, pName, pStatus ? pStatus : "Call          ", Line + 4);
+		DrawRow(Y, pName, pStatus, Time);
 	}
 }
 

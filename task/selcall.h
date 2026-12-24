@@ -34,6 +34,8 @@ void SELCALL_NoteSent(void);
 bool SELCALL_OnStatusChannel(void);
 // A signal opened the squelch on the current VFO
 void SELCALL_NoteSignal(void);
+// The tone of the signal was recognized (ENABLE_HEARD_TONE)
+void SELCALL_NoteVoice(void);
 // Single display. Status channels: the last two radios heard, with their last status and its age.
 // Other channels: the last channel with a signal, and how long the radio has been on. Y = top line of the free half.
 void SELCALL_DrawPanel(uint8_t Y);
